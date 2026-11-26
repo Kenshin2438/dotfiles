@@ -10,6 +10,9 @@ export HARMONYOS_SDK_PATH="$HOME/Huawei/command-line-tools/sdk/default/openharmo
 
 # macOS
 if [[ "$OSTYPE" == darwin* ]]; then
+  # Keep Apple Terminal's session files and history out of $ZDOTDIR.
+  export SHELL_SESSIONS_DISABLE=1
+
   # homebrew (USTC mirrors)
   export HOMEBREW_BREW_GIT_REMOTE="https://mirrors.ustc.edu.cn/brew.git"
   export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.ustc.edu.cn/homebrew-bottles"
