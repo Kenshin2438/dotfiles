@@ -4,7 +4,7 @@ import qs.modules.common
 StyledText {
     id: root
 
-    property real iconSize: 16
+    property real iconSize: Appearance.iconMedium
     property real fill: 0
 
     font.family: Appearance.iconFont

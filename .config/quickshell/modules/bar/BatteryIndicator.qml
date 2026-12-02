@@ -52,16 +52,16 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: (parent.height - height) / 2
-                spacing: 0
+                spacing: Appearance.spaceNone
 
                 MaterialSymbol {
                     Layout.alignment: Qt.AlignVCenter
-                    Layout.leftMargin: -2
-                    Layout.rightMargin: -2
+                    Layout.leftMargin: -Appearance.spaceMicro
+                    Layout.rightMargin: -Appearance.spaceMicro
                     visible: root.charging && root.percentage < 1
                     text: "bolt"
                     fill: 1
-                    iconSize: 12
+                    iconSize: Appearance.iconExtraSmall
                 }
 
                 StyledText {

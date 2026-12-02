@@ -1,6 +1,5 @@
 import QtQuick
 import qs.modules.common
-import qs.modules.common.widgets
 
 Item {
     id: root
@@ -8,20 +7,31 @@ Item {
     anchors.fill: parent
     required property int index
     property int buttonWidth: 26
-    property int indicatorMargin: 2
+    property int indicatorMargin: Appearance.spaceMicro
     property int indicatorSize: 22
-    property alias indicatorRectangle: indicatorRect
+    property real fastIndex: index
+    property real slowIndex: index
     property alias color: indicatorRect.color
 
-    property var indexPair: AnimatedTabIndexPair {
-        index: root.index
+    Behavior on fastIndex {
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on slowIndex {
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
     }
 
     Rectangle {
         id: indicatorRect
         anchors.verticalCenter: parent.verticalCenter
-        property real position: Math.min(root.indexPair.idx1, root.indexPair.idx2) * root.buttonWidth + root.indicatorMargin
-        property real length: Math.abs(root.indexPair.idx1 - root.indexPair.idx2) * root.buttonWidth + root.indicatorSize
+        property real position: Math.min(root.fastIndex, root.slowIndex) * root.buttonWidth + root.indicatorMargin
+        property real length: Math.abs(root.fastIndex - root.slowIndex) * root.buttonWidth + root.indicatorSize
 
         x: position
         implicitWidth: length

@@ -14,15 +14,18 @@ Singleton {
     property var monitors: []
 
     function biggestWindowForWorkspace(workspaceId) {
-        return windowList.filter(window => window.workspace.id === workspaceId).reduce((largest, window) => {
-            const largestArea = (largest?.size?.[0] ?? 0) * (largest?.size?.[1] ?? 0);
+        let largest = null;
+        let largestArea = 0;
+        for (const window of windowList) {
+            if (window.workspace.id !== workspaceId)
+                continue;
             const windowArea = (window.size?.[0] ?? 0) * (window.size?.[1] ?? 0);
-            return windowArea > largestArea ? window : largest;
-        }, null);
-    }
-
-    function refresh() {
-        refreshTimer.restart();
+            if (windowArea > largestArea) {
+                largest = window;
+                largestArea = windowArea;
+            }
+        }
+        return largest;
     }
 
     Timer {
@@ -30,8 +33,8 @@ Singleton {
         interval: 50
         onTriggered: {
             clients.running = true;
-            activeWorkspace.running = true;
-            monitors.running = true;
+            workspaceQuery.running = true;
+            monitorQuery.running = true;
         }
     }
 
@@ -39,11 +42,11 @@ Singleton {
         target: Hyprland
         function onRawEvent(event) {
             if (!["openlayer", "closelayer", "screencast"].includes(event.name))
-                root.refresh();
+                refreshTimer.restart();
         }
     }
 
-    Component.onCompleted: root.refresh()
+    Component.onCompleted: refreshTimer.restart()
 
     Process {
         id: clients
@@ -54,7 +57,7 @@ Singleton {
     }
 
     Process {
-        id: activeWorkspace
+        id: workspaceQuery
         command: ["hyprctl", "-j", "activeworkspace"]
         stdout: StdioCollector {
             onStreamFinished: root.activeWorkspace = JSON.parse(text)
@@ -62,7 +65,7 @@ Singleton {
     }
 
     Process {
-        id: monitors
+        id: monitorQuery
         command: ["hyprctl", "-j", "monitors"]
         stdout: StdioCollector {
             onStreamFinished: root.monitors = JSON.parse(text)

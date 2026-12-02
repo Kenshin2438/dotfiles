@@ -22,7 +22,8 @@ ProgressBar {
         }
     }
 
-    font.pixelSize: 13
+    font.family: Appearance.mainFont
+    font.pixelSize: Appearance.textMedium
     font.weight: text.length > 2 ? Font.Medium : Font.DemiBold
 
     background: Item {
@@ -33,7 +34,7 @@ ProgressBar {
     contentItem: Rectangle {
         id: contentItem
         anchors.fill: parent
-        radius: 9999
+        radius: Math.min(width, height) / 2
         color: root.trackColor
         visible: false
 
@@ -42,7 +43,7 @@ ProgressBar {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: parent.width * root.visualPosition
-            radius: 2
+            radius: Appearance.cornerExtraSmall
             color: root.highlightColor
         }
     }

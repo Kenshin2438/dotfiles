@@ -11,8 +11,8 @@ PopupWindow {
     property string text: ""
 
     visible: target.containsMouse && text.length > 0
-    implicitWidth: tooltipText.implicitWidth + 20
-    implicitHeight: tooltipText.implicitHeight + 12
+    implicitWidth: tooltipText.implicitWidth + 2 * Appearance.spaceInset
+    implicitHeight: tooltipText.implicitHeight + 2 * Appearance.spaceCompact
     color: "transparent"
 
     anchor {
@@ -24,7 +24,7 @@ PopupWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: 6
+        radius: Appearance.cornerSmall
         color: Appearance.colSurfaceContainerLow
 
         StyledText {
@@ -32,7 +32,7 @@ PopupWindow {
             anchors.centerIn: parent
             text: root.text
             color: Appearance.colOnSurface
-            font.pixelSize: 12
+            font.pixelSize: Appearance.textSmall
         }
     }
 }

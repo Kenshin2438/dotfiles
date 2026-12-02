@@ -19,24 +19,12 @@ Item {
     RowLayout {
         id: layout
         anchors.centerIn: parent
-        spacing: 3
+        spacing: Appearance.spaceTight
 
         StyledText {
-            text: Qt.locale().toString(clock.date, "hh:mm")
+            text: Qt.locale().toString(clock.date, "yyyy/MM/dd HH:mm")
             color: Appearance.colOnSurfaceVariant
-            font.pixelSize: 16
-        }
-        StyledText {
-            visible: root.showDate
-            text: "•"
-            color: Appearance.colOnSurfaceVariant
-            font.pixelSize: 13
-        }
-        StyledText {
-            visible: root.showDate
-            text: Qt.locale().toString(clock.date, "ddd, MM/dd")
-            color: Appearance.colOnSurfaceVariant
-            font.pixelSize: 13
+            font.pixelSize: Appearance.textLarge
         }
     }
 }

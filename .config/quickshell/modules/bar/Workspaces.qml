@@ -25,14 +25,26 @@ MouseArea {
     readonly property var occupied: Array.from({
             length: shownCount
         }, (_, index) => Hyprland.workspaces.values.some(item => item.id === workspaceId(index)))
-    readonly property var biggestWindow: occupied.map((_, index) => HyprlandData.biggestWindowForWorkspace(workspaceId(index)))
+    readonly property var workspaceDisplay: Array.from({
+            length: shownCount
+        }, (_, index) => {
+            const id = workspaceId(index);
+            const window = HyprlandData.biggestWindowForWorkspace(id);
+            const iconName = guessIcon(window?.class);
+            const hasIcon = iconName !== "image-missing";
+            return {
+                workspaceId: id,
+                hasIcon: hasIcon,
+                iconPath: hasIcon ? Quickshell.iconPath(iconName) : ""
+            };
+        })
     readonly property string specialWorkspaceName: liveMonitorData?.specialWorkspace?.name.replace("special:", "") ?? ""
     readonly property bool specialWorkspaceActive: specialWorkspaceName !== ""
     property real specialBlur: specialWorkspaceActive ? 1 : 0
     property int workspaceButtonWidth: 24
-    readonly property int activeWorkspaceMargin: 2
+    readonly property int activeWorkspaceMargin: Appearance.spaceMicro
     readonly property int activeWorkspaceSize: workspaceButtonWidth - activeWorkspaceMargin * 2
-    readonly property int workspaceIconSize: 16
+    readonly property int workspaceIconSize: Appearance.iconMedium
     readonly property int hoverIndex: Math.max(0, Math.min(shownCount - 1, Math.floor(mouseX / workspaceButtonWidth)))
 
     implicitWidth: occupiedIndicators.implicitWidth
@@ -44,26 +56,32 @@ MouseArea {
         return group * shownCount + index + 1;
     }
 
+    function guessIcon(appClass) {
+        if (!appClass)
+            return "image-missing";
+        const lowercased = appClass.toLowerCase();
+        const entry = DesktopEntries.byId(appClass) ?? DesktopEntries.byId(lowercased);
+        if (entry?.icon)
+            return entry.icon;
+        const candidates = [appClass, lowercased, appClass.split(".").pop(), lowercased.replace(/_/g, "-"), `${lowercased}-browser`, `${lowercased}-launcher`];
+        for (const candidate of candidates) {
+            if (Quickshell.iconPath(candidate, true).length > 0)
+                return candidate;
+        }
+        return "image-missing";
+    }
+
     onPressed: event => {
         if (event.button === Qt.LeftButton)
             Hyprland.dispatch(`hl.dsp.focus({workspace = ${workspaceId(hoverIndex)}})`);
         else if (event.button === Qt.BackButton)
             Hyprland.dispatch('hl.dsp.workspace.toggle_special("magic")');
     }
-    onWheel: event => {
-        if (event.angleDelta.y < 0)
-            Hyprland.dispatch('hl.dsp.focus({workspace = "r+1"})');
-        else if (event.angleDelta.y > 0)
-            Hyprland.dispatch('hl.dsp.focus({workspace = "r-1"})');
-    }
-
     Behavior on specialBlur {
         SmoothNumberAnimation {}
     }
 
     Item {
-        id: regularWorkspaces
-
         anchors.fill: parent
         scale: 1 - 0.08 * root.specialBlur
         layer.enabled: root.specialBlur > 0
@@ -85,7 +103,7 @@ MouseArea {
         Row {
             id: occupiedIndicators
             anchors.centerIn: parent
-            spacing: 0
+            spacing: Appearance.spaceNone
             layer.enabled: true
             visible: false
 
@@ -127,12 +145,15 @@ MouseArea {
             }
         }
 
-        MaskMultiEffect {
+        MultiEffect {
             anchors.centerIn: parent
             implicitWidth: occupiedIndicators.implicitWidth
             implicitHeight: occupiedIndicators.implicitHeight
             source: occupiedIndicatorsBg
+            maskEnabled: true
             maskSource: occupiedIndicators
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
         }
 
         WorkspaceIndicator {
@@ -144,30 +165,52 @@ MouseArea {
         }
 
         WorkspaceIndicator {
-            id: interactionIndicator
             z: 3
             index: root.containsMouse ? root.hoverIndex : root.workspaceIndexInGroup
             buttonWidth: root.workspaceButtonWidth
             indicatorSize: root.activeWorkspaceSize
-            color: "transparent"
-
-            Rectangle {
-                anchors.fill: interactionIndicator.indicatorRectangle
-                radius: root.activeWorkspaceSize / 2
-                color: Appearance.transparentize(Appearance.colPrimary, root.containsPress ? 0.65 : root.containsMouse ? 0.82 : 1)
-            }
+            color: Appearance.transparentize(Appearance.colPrimary, root.containsPress ? 0.65 : root.containsMouse ? 0.82 : 1)
         }
 
         Row {
             id: numbersGrid
             z: 4
-            spacing: 0
+            spacing: Appearance.spaceNone
             layer.enabled: true
 
             Repeater {
                 model: root.shownCount
-                delegate: NumberWorkspaceItem {
-                    workspaceRoot: root
+
+                delegate: Item {
+                    id: workspaceNumber
+
+                    required property int index
+                    readonly property var display: root.workspaceDisplay[index]
+                    readonly property color contentColor: root.occupied[index] && display.workspaceId !== root.fakeWorkspace ? Appearance.colOnSecondaryContainer : Appearance.colOnSurfaceVariantInactive
+
+                    implicitWidth: root.workspaceButtonWidth
+                    implicitHeight: Appearance.barHeight
+
+                    FadeLoader {
+                        anchors.centerIn: parent
+                        shown: workspaceNumber.display.hasIcon
+                        sourceComponent: Circle {
+                            anchors.centerIn: parent
+                            diameter: 4
+                            color: workspaceNumber.contentColor
+                        }
+                    }
+
+                    FadeLoader {
+                        anchors.centerIn: parent
+                        shown: !workspaceNumber.display.hasIcon
+                        sourceComponent: StyledText {
+                            anchors.centerIn: parent
+                            text: workspaceNumber.display.workspaceId
+                            color: workspaceNumber.contentColor
+                            font.pixelSize: workspaceNumber.display.workspaceId === 10 ? Appearance.textExtraSmall : Appearance.textSmall
+                        }
+                    }
                 }
             }
         }
@@ -187,24 +230,29 @@ MouseArea {
         Row {
             id: appsGrid
             z: 6
-            spacing: 0
+            spacing: Appearance.spaceNone
 
             Repeater {
                 model: root.shownCount
 
-                delegate: WorkspaceItem {
+                delegate: Item {
                     id: workspaceApp
-                    workspaceRoot: root
+
+                    required property int index
+                    readonly property var display: root.workspaceDisplay[index]
+
+                    implicitWidth: root.workspaceButtonWidth
+                    implicitHeight: Appearance.barHeight
 
                     IconImage {
                         id: appIcon
-                        property real cornerMargin: workspaceApp.hasIcon ? (root.workspaceButtonWidth - root.workspaceIconSize) / 2 : -4
+                        property real cornerMargin: workspaceApp.display.hasIcon ? (root.workspaceButtonWidth - root.workspaceIconSize) / 2 : -Appearance.spaceExtraSmall
 
                         anchors.bottom: parent.bottom
                         anchors.right: parent.right
                         anchors.bottomMargin: (parent.implicitHeight - root.workspaceButtonWidth) / 2 + cornerMargin
                         anchors.rightMargin: (parent.implicitWidth - root.workspaceButtonWidth) / 2 + cornerMargin
-                        source: workspaceApp.iconPath
+                        source: workspaceApp.display.iconPath
                         implicitSize: root.workspaceIconSize
                         asynchronous: true
                         visible: false
@@ -223,7 +271,7 @@ MouseArea {
 
                     Loader {
                         anchors.fill: appIcon
-                        active: workspaceApp.hasIcon
+                        active: workspaceApp.display.hasIcon
                         sourceComponent: Colorizer {
                             implicitWidth: appIcon.implicitWidth
                             implicitHeight: appIcon.implicitHeight
@@ -231,7 +279,7 @@ MouseArea {
                             colorization: 0.8
                             brightness: 0
                             source: appIcon
-                            visible: workspaceApp.hasIcon
+                            visible: workspaceApp.display.hasIcon
                             maskEnabled: true
                             maskSource: iconMask
                             maskThresholdMin: 0.5
@@ -251,7 +299,7 @@ MouseArea {
 
         sourceComponent: Pill {
             anchors.centerIn: parent
-            implicitWidth: specialText.implicitWidth + 20
+            implicitWidth: specialText.implicitWidth + 2 * Appearance.spaceInset
             implicitHeight: 20
             color: Appearance.colPrimary
 
@@ -260,7 +308,7 @@ MouseArea {
                 anchors.centerIn: parent
                 text: root.specialWorkspaceName
                 color: Appearance.colOnPrimary
-                font.pixelSize: 12
+                font.pixelSize: Appearance.textSmall
             }
         }
     }

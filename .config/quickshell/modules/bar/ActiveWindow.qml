@@ -22,19 +22,19 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        spacing: -4
+        spacing: -Appearance.spaceExtraSmall
 
         StyledText {
             Layout.fillWidth: true
             text: root.displayedWindow?.class ?? root.displayedWindow?.appId ?? "Desktop"
             color: Appearance.colOutline
-            font.pixelSize: 11
+            font.pixelSize: Appearance.textExtraSmall
             elide: Text.ElideRight
         }
         StyledText {
             Layout.fillWidth: true
             text: root.displayedWindow?.title ?? `Workspace ${root.monitor?.activeWorkspace?.id ?? 1}`
-            font.pixelSize: 13
+            font.pixelSize: Appearance.textMedium
             elide: Text.ElideRight
         }
     }

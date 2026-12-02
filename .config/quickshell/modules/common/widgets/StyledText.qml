@@ -6,6 +6,6 @@ Text {
     verticalAlignment: Text.AlignVCenter
     color: Appearance.colOnSurface
     font.family: Appearance.mainFont
-    font.pixelSize: 15
+    font.pixelSize: Appearance.textLarge
     font.hintingPreference: Font.PreferDefaultHinting
 }

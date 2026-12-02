@@ -5,17 +5,17 @@ import qs.modules.common
 Item {
     id: root
 
-    property real padding: 4
+    property real padding: Appearance.spaceExtraSmall
     default property alias items: layout.children
     implicitWidth: layout.implicitWidth + padding * 2
     implicitHeight: Appearance.barHeight
 
     Rectangle {
         anchors.fill: parent
-        anchors.topMargin: 3
-        anchors.bottomMargin: 3
+        anchors.topMargin: Appearance.spaceTight
+        anchors.bottomMargin: Appearance.spaceTight
         color: Appearance.colSurfaceContainerLow
-        radius: Appearance.smallRounding
+        radius: Appearance.cornerMedium
     }
 
     RowLayout {
@@ -23,6 +23,6 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: root.padding
         anchors.rightMargin: root.padding
-        spacing: 3
+        spacing: Appearance.spaceTight
     }
 }
