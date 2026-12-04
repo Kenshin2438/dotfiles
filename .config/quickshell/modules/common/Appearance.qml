@@ -65,58 +65,24 @@ Singleton {
     readonly property color colScrim: role("scrim", "#000000")
     readonly property color colShadow: role("shadow", "#000000")
 
-    // Component state colors derived from the active roles.
-    readonly property color colSurfaceContainerLowHover: mix(colSurfaceContainerLow, colOnSurface, 0.92)
-    readonly property color colOnSurfaceVariantInactive: mix(colSurfaceContainerLow, colOnSurfaceVariant, 0.45)
-
     // Text sizes in QML logical pixels.
-    readonly property string mainFont: "Monaco"
+    readonly property string mainFont: "monospace"
     readonly property string iconFont: "Material Symbols Rounded"
-    readonly property int textExtraSmall: 11
-    readonly property int textSmall: 12
-    readonly property int textMedium: 13
+    readonly property int textSmall: 11
+    readonly property int textMedium: 12
     readonly property int textLarge: 14
 
-    // Material 3 shape scale. Full rounding is calculated from the element's size.
-    readonly property int cornerNone: 0
-    readonly property int cornerExtraSmall: 4
-    readonly property int cornerSmall: 8
-    readonly property int cornerMedium: 12
-    readonly property int cornerLarge: 16
-    readonly property int cornerExtraLarge: 28
+    readonly property int spaceSmall: 2
+    readonly property int spaceMedium: 4
+    readonly property int spaceLarge: 8
 
-    // 4px grid with smaller steps for the dense desktop layout.
-    readonly property int spaceNone: 0
-    readonly property int spaceMicro: 2
-    readonly property int spaceTight: 3
-    readonly property int spaceExtraSmall: 4
-    readonly property int spaceCompact: 6
-    readonly property int spaceSmall: 8
-    readonly property int spaceInset: 10
-    readonly property int spaceMedium: 12
-    readonly property int spaceEdge: 14
-    readonly property int spaceLarge: 16
-    readonly property int spaceExtraLarge: 24
-    readonly property int spaceXXLarge: 32
-
-    readonly property int iconExtraSmall: 12
-    readonly property int iconSmall: 14
     readonly property int iconMedium: 16
-    readonly property int iconLarge: 18
+
     readonly property int barHeight: 36
     readonly property int animationDuration: 200
 
     function role(name, fallback) {
         return palette?.[name] ?? fallback;
-    }
-
-    function mix(color1, color2, amount) {
-        const c1 = Qt.color(color1);
-        const c2 = Qt.color(color2);
-        return Qt.rgba(amount * c1.r + (1 - amount) * c2.r,
-            amount * c1.g + (1 - amount) * c2.g,
-            amount * c1.b + (1 - amount) * c2.b,
-            amount * c1.a + (1 - amount) * c2.a);
     }
 
     function transparentize(color, amount) {

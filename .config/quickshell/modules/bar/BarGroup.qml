@@ -3,26 +3,23 @@ import QtQuick.Layouts
 import qs.modules.common
 
 Item {
-    id: root
-
-    property real padding: Appearance.spaceExtraSmall
-    default property alias items: layout.children
-    implicitWidth: layout.implicitWidth + padding * 2
+    property int horizontalPadding: Appearance.spaceLarge
+    readonly property real contentWidth: row.implicitWidth
+    default property alias items: row.data
+    implicitWidth: contentWidth + 2 * horizontalPadding
     implicitHeight: Appearance.barHeight
 
     Rectangle {
         anchors.fill: parent
-        anchors.topMargin: Appearance.spaceTight
-        anchors.bottomMargin: Appearance.spaceTight
+        anchors.topMargin: Appearance.spaceMedium
+        anchors.bottomMargin: Appearance.spaceMedium
+        radius: 12
         color: Appearance.colSurfaceContainerLow
-        radius: Appearance.cornerMedium
     }
 
     RowLayout {
-        id: layout
-        anchors.fill: parent
-        anchors.leftMargin: root.padding
-        anchors.rightMargin: root.padding
-        spacing: Appearance.spaceTight
+        id: row
+        anchors.centerIn: parent
+        spacing: Appearance.spaceLarge
     }
 }

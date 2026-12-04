@@ -42,7 +42,7 @@ MouseArea {
     readonly property bool specialWorkspaceActive: specialWorkspaceName !== ""
     property real specialBlur: specialWorkspaceActive ? 1 : 0
     property int workspaceButtonWidth: 24
-    readonly property int activeWorkspaceMargin: Appearance.spaceMicro
+    readonly property int activeWorkspaceMargin: Appearance.spaceSmall
     readonly property int activeWorkspaceSize: workspaceButtonWidth - activeWorkspaceMargin * 2
     readonly property int workspaceIconSize: Appearance.iconMedium
     readonly property int hoverIndex: Math.max(0, Math.min(shownCount - 1, Math.floor(mouseX / workspaceButtonWidth)))
@@ -103,7 +103,7 @@ MouseArea {
         Row {
             id: occupiedIndicators
             anchors.centerIn: parent
-            spacing: Appearance.spaceNone
+            spacing: 0
             layer.enabled: true
             visible: false
 
@@ -175,7 +175,7 @@ MouseArea {
         Row {
             id: numbersGrid
             z: 4
-            spacing: Appearance.spaceNone
+            spacing: 0
             layer.enabled: true
 
             Repeater {
@@ -186,7 +186,8 @@ MouseArea {
 
                     required property int index
                     readonly property var display: root.workspaceDisplay[index]
-                    readonly property color contentColor: root.occupied[index] && display.workspaceId !== root.fakeWorkspace ? Appearance.colOnSecondaryContainer : Appearance.colOnSurfaceVariantInactive
+                    readonly property color contentColor: root.occupied[index] && display.workspaceId !== root.fakeWorkspace
+                        ? Appearance.colOnSecondaryContainer : Appearance.colOnSurfaceVariant
 
                     implicitWidth: root.workspaceButtonWidth
                     implicitHeight: Appearance.barHeight
@@ -208,7 +209,7 @@ MouseArea {
                             anchors.centerIn: parent
                             text: workspaceNumber.display.workspaceId
                             color: workspaceNumber.contentColor
-                            font.pixelSize: workspaceNumber.display.workspaceId === 10 ? Appearance.textExtraSmall : Appearance.textSmall
+                            font.pixelSize: workspaceNumber.display.workspaceId === 10 ? Appearance.textSmall : Appearance.textMedium
                         }
                     }
                 }
@@ -230,7 +231,7 @@ MouseArea {
         Row {
             id: appsGrid
             z: 6
-            spacing: Appearance.spaceNone
+            spacing: 0
 
             Repeater {
                 model: root.shownCount
@@ -246,7 +247,8 @@ MouseArea {
 
                     IconImage {
                         id: appIcon
-                        property real cornerMargin: workspaceApp.display.hasIcon ? (root.workspaceButtonWidth - root.workspaceIconSize) / 2 : -Appearance.spaceExtraSmall
+                        property real cornerMargin: workspaceApp.display.hasIcon
+                            ? (root.workspaceButtonWidth - root.workspaceIconSize) / 2 : -Appearance.spaceMedium
 
                         anchors.bottom: parent.bottom
                         anchors.right: parent.right
@@ -299,7 +301,7 @@ MouseArea {
 
         sourceComponent: Pill {
             anchors.centerIn: parent
-            implicitWidth: specialText.implicitWidth + 2 * Appearance.spaceInset
+            implicitWidth: specialText.implicitWidth + 2 * Appearance.spaceLarge
             implicitHeight: 20
             color: Appearance.colPrimary
 
@@ -308,7 +310,7 @@ MouseArea {
                 anchors.centerIn: parent
                 text: root.specialWorkspaceName
                 color: Appearance.colOnPrimary
-                font.pixelSize: Appearance.textSmall
+                font.pixelSize: Appearance.textMedium
             }
         }
     }

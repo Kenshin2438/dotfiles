@@ -7,5 +7,4 @@ Text {
     color: Appearance.colOnSurface
     font.family: Appearance.mainFont
     font.pixelSize: Appearance.textLarge
-    font.hintingPreference: Font.PreferDefaultHinting
 }

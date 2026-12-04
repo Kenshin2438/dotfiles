@@ -1,89 +1,52 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
 
-Item {
+Row {
     id: root
+    spacing: Appearance.spaceLarge
 
-    implicitWidth: layout.implicitWidth + layout.anchors.leftMargin + layout.anchors.rightMargin
-    implicitHeight: Appearance.barHeight
-
-    function formatUsage(total, free) {
-        const used = total - free;
-        return `${(used / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} GiB`;
+    function usedOf(total, free) {
+        return `${((total - free) / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} GiB`;
     }
 
-    function formatCpuUsage() {
-        return [`CPU 总体：${Math.round(ResourceUsage.cpuUsage * 100)}%`, ...ResourceUsage.cpuCoreUsages.map((usage, core) => `核心 ${core}：${Math.round(usage * 100)}%`)].join("\n");
+    function memoryDetails() {
+        return `Memory: ${root.usedOf(ResourceUsage.memoryTotal, ResourceUsage.memoryFree)}\n`
+            + `Swap: ${ResourceUsage.swapTotal ? root.usedOf(ResourceUsage.swapTotal, ResourceUsage.swapFree) : "Disabled"}`
     }
 
-    function formatMemoryUsage() {
-        const memory = root.formatUsage(ResourceUsage.memoryTotal, ResourceUsage.memoryFree);
-        const swap = ResourceUsage.swapTotal > 0 ? root.formatUsage(ResourceUsage.swapTotal, ResourceUsage.swapFree) : "未启用";
-        return `内存：${memory}\nSWAP：${swap}`;
-    }
+    Repeater {
+        model: ["MEM", "CPU"]
+        delegate: StyledText {
+            id: meter
+            required property string modelData
+            readonly property bool memory: modelData === "MEM"
+            readonly property real usage: memory ? ResourceUsage.memoryUsedPercentage : ResourceUsage.cpuUsage
 
-    RowLayout {
-        id: layout
-        anchors.fill: parent
-        anchors.leftMargin: Appearance.spaceMicro
-        anchors.rightMargin: Appearance.spaceMicro
-        spacing: Appearance.spaceSmall
+            height: Appearance.barHeight
+            text: `${modelData} ${String(Math.round(usage * 100)).padStart(3, " ")}%`
+            textFormat: Text.PlainText
+            font.pixelSize: Appearance.textMedium
+            color: memory ? Appearance.colPrimary : Appearance.colSecondary
 
-        Repeater {
-            model: 2
-            delegate: MouseArea {
-                id: meter
-
-                required property int index
-                readonly property bool isMemory: index === 0
-                readonly property real percentage: isMemory ? ResourceUsage.memoryUsedPercentage : ResourceUsage.cpuUsage
-                readonly property int warningThreshold: 90
-                implicitWidth: meterLayout.implicitWidth
-                implicitHeight: Appearance.barHeight
-                hoverEnabled: true
-
-                Tooltip {
-                    target: meter
-                    text: meter.isMemory ? root.formatMemoryUsage() : root.formatCpuUsage()
-                }
-
-                RowLayout {
-                    id: meterLayout
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Appearance.spaceMicro
-
-                    MaterialSymbol {
-                        text: meter.isMemory ? "memory" : "planner_review"
-                        fill: 1
-                        iconSize: Appearance.iconMedium
-                        color: meter.percentage * 100 >= meter.warningThreshold ? Appearance.colError : Appearance.colOnSecondaryContainer
-                    }
-
-                    StyledText {
-                        id: usageLabel
-                        // Native rendering can extend the ink a pixel past the measured advance.
-                        Layout.preferredWidth: Math.ceil(usageMetrics.advanceWidth) + 1
-                        Layout.minimumWidth: Layout.preferredWidth
-                        Layout.maximumWidth: Layout.preferredWidth
-                        horizontalAlignment: Text.AlignRight
-                        text: `${Math.round(meter.percentage * 100)}%`
-                        color: Appearance.colOnSurfaceVariant
-                        font.pixelSize: Appearance.textSmall
-
-                        TextMetrics {
-                            id: usageMetrics
-                            font: usageLabel.font
-                            renderType: usageLabel.renderType
-                            text: "000%"
-                        }
-                    }
-                }
+            HoverHandler { id: hover }
+            Tooltip {
+                anchor.item: meter
+                visible: hover.hovered
+                text: meter.memory ? root.memoryDetails() : [meter.text, ...ResourceUsage.cpuCoreUsages.map((usage, core) =>
+                    `Core ${core}: ${Math.round(usage * 100)}%`)].join("\n")
             }
         }
+    }
+
+    StyledText {
+        height: Appearance.barHeight
+        text: Network.label
+        textFormat: Text.PlainText
+        font.pixelSize: Appearance.textMedium
+        color: Appearance.colTertiary
     }
 }

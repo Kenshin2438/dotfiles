@@ -1,74 +1,43 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell.Io
+import Quickshell.Services.UPower
 import qs.modules.common
 import qs.modules.common.widgets
 
-Item {
+Pill {
     id: root
 
-    property real percentage: 0
-    property bool charging: false
-    readonly property bool low: percentage <= 0.2
+    readonly property UPowerDevice battery: UPower.displayDevice
+    readonly property real charge: Math.max(0, Math.min(battery?.percentage ?? 0, 1))
+    readonly property bool charging: battery?.state === UPowerDeviceState.Charging
+    readonly property bool lowBattery: charge <= 0.2 && !charging
 
-    implicitWidth: batteryProgress.implicitWidth
-    implicitHeight: Appearance.barHeight
+    implicitWidth: 48
+    implicitHeight: 18
+    visible: battery?.ready === true && battery.type === UPowerDeviceType.Battery && battery.isPresent
+    color: Appearance.colSurfaceContainerHighest
 
-    Timer {
-        interval: 10000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: batteryProcess.running = true
-    }
-
-    Process {
-        id: batteryProcess
-        command: ["upower", "-i", "/org/freedesktop/UPower/devices/DisplayDevice"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const percentage = text.match(/percentage:\s*(\d+)%/);
-                const state = text.match(/state:\s*(\S+)/);
-                if (percentage)
-                    root.percentage = Number(percentage[1]) / 100;
-                if (state)
-                    root.charging = state[1] === "charging";
-            }
-        }
-    }
-
-    ClippedProgressBar {
-        id: batteryProgress
+    StyledText {
+        id: label
         anchors.centerIn: parent
-        value: root.percentage
-        highlightColor: root.low && !root.charging ? Appearance.colError : Appearance.colOnSecondaryContainer
+        font.pixelSize: Appearance.textMedium
+        text: `${Math.round(root.charge * 100)}%${root.charging ? " ⚡" : ""}`
+    }
 
-        Item {
-            anchors.centerIn: parent
-            width: batteryProgress.valueBarWidth
-            height: batteryProgress.valueBarHeight
+    Item {
+        width: root.width * root.charge
+        height: root.height
+        clip: true
 
-            RowLayout {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: (parent.height - height) / 2
-                spacing: Appearance.spaceNone
+        Pill {
+            width: root.width
+            height: root.height
+            color: root.lowBattery ? Appearance.colError : Appearance.colPrimary
 
-                MaterialSymbol {
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.leftMargin: -Appearance.spaceMicro
-                    Layout.rightMargin: -Appearance.spaceMicro
-                    visible: root.charging && root.percentage < 1
-                    text: "bolt"
-                    fill: 1
-                    iconSize: Appearance.iconExtraSmall
-                }
-
-                StyledText {
-                    Layout.alignment: Qt.AlignVCenter
-                    font: batteryProgress.font
-                    text: batteryProgress.text
-                }
+            StyledText {
+                anchors.centerIn: parent
+                text: label.text
+                font: label.font
+                color: root.lowBattery ? Appearance.colOnError : Appearance.colOnPrimary
             }
         }
     }

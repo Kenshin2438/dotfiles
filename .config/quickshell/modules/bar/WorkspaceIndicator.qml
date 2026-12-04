@@ -7,7 +7,7 @@ Item {
     anchors.fill: parent
     required property int index
     property int buttonWidth: 26
-    property int indicatorMargin: Appearance.spaceMicro
+    property int indicatorMargin: Appearance.spaceSmall
     property int indicatorSize: 22
     property real fastIndex: index
     property real slowIndex: index
@@ -30,11 +30,8 @@ Item {
     Rectangle {
         id: indicatorRect
         anchors.verticalCenter: parent.verticalCenter
-        property real position: Math.min(root.fastIndex, root.slowIndex) * root.buttonWidth + root.indicatorMargin
-        property real length: Math.abs(root.fastIndex - root.slowIndex) * root.buttonWidth + root.indicatorSize
-
-        x: position
-        implicitWidth: length
+        x: Math.min(root.fastIndex, root.slowIndex) * root.buttonWidth + root.indicatorMargin
+        implicitWidth: Math.abs(root.fastIndex - root.slowIndex) * root.buttonWidth + root.indicatorSize
         implicitHeight: root.indicatorSize
         radius: height / 2
         color: Appearance.colPrimary

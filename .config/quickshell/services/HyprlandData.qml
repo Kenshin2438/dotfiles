@@ -10,7 +10,6 @@ Singleton {
     id: root
 
     property var windowList: []
-    property var activeWorkspace: null
     property var monitors: []
 
     function biggestWindowForWorkspace(workspaceId) {
@@ -33,7 +32,6 @@ Singleton {
         interval: 50
         onTriggered: {
             clients.running = true;
-            workspaceQuery.running = true;
             monitorQuery.running = true;
         }
     }
@@ -53,14 +51,6 @@ Singleton {
         command: ["hyprctl", "-j", "clients"]
         stdout: StdioCollector {
             onStreamFinished: root.windowList = JSON.parse(text)
-        }
-    }
-
-    Process {
-        id: workspaceQuery
-        command: ["hyprctl", "-j", "activeworkspace"]
-        stdout: StdioCollector {
-            onStreamFinished: root.activeWorkspace = JSON.parse(text)
         }
     }
 

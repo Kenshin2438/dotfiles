@@ -7,234 +7,169 @@ import Quickshell.Widgets
 import qs.modules.common
 
 PopupWindow {
-    id: root
+    id: menuWindow
 
     required property Item target
     required property var menu
-    property QtObject parentMenu: null
-    readonly property bool isSubmenu: parentMenu !== null
+    property var parentMenu: null
 
-    function open() {
-        list.currentIndex = -1;
-        visible = true;
-    }
-
-    function close() {
-        visible = false;
-    }
-
-    function closeHierarchy() {
-        close();
-        parentMenu?.closeHierarchy();
+    function dismissAll() {
+        if (parentMenu) parentMenu.dismissAll();
+        else visible = false;
     }
 
     visible: false
     grabFocus: true
-    implicitWidth: 240
-    implicitHeight: Math.min(400, list.contentHeight + 2 * list.anchors.margins)
     color: "transparent"
-
-    anchor {
-        item: root.target
-        edges: root.isSubmenu ? Edges.Right : Edges.Bottom
-        gravity: root.isSubmenu ? Edges.Right : Edges.Bottom
-        adjustment: PopupAdjustment.Slide | PopupAdjustment.Flip
-        margins.right: root.isSubmenu ? Appearance.spaceExtraSmall : Appearance.spaceNone
-        margins.bottom: root.isSubmenu ? Appearance.spaceNone : Appearance.spaceExtraSmall
+    implicitWidth: 248
+    implicitHeight: Math.min(400, list.contentHeight + 2 * Appearance.spaceMedium)
+    anchor.item: target
+    anchor.edges: parentMenu ? Edges.Top | Edges.Right : Edges.Bottom | Edges.Right
+    anchor.gravity: parentMenu ? Edges.Bottom | Edges.Right : Edges.Bottom | Edges.Left
+    anchor.adjustment: PopupAdjustment.Flip | PopupAdjustment.Slide
+    onVisibleChanged: {
+        if (visible) list.forceActiveFocus();
+        else {
+            list.currentIndex = -1;
+            list.positionViewAtBeginning();
+        }
     }
 
     QsMenuOpener {
         id: opener
-        menu: root.menu
+        menu: menuWindow.visible ? menuWindow.menu : null
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: Appearance.cornerSmall
-        color: Appearance.colSurfaceContainerLow
-        border.width: 1
-        border.color: Appearance.colSecondaryContainer
-        opacity: root.visible ? 1 : 0
-        scale: root.visible ? 1 : 0.98
-        transformOrigin: root.isSubmenu ? Item.Left : Item.Top
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 120
-            }
-        }
-        Behavior on scale {
-            NumberAnimation {
-                duration: 120
-            }
-        }
+        radius: Appearance.spaceLarge
+        color: Appearance.colSurfaceContainer
+        border.color: Appearance.colOutlineVariant
     }
 
     ListView {
         id: list
+
+        readonly property var selectedRow: currentItem
+
+        function step(direction: int) {
+            const entries = opener.children.values;
+            let i = currentIndex < 0 && direction < 0 ? 0 : currentIndex;
+            for (let n = 0; n < entries.length; ++n) {
+                i = (i + direction + entries.length) % entries.length;
+                if (entries[i].enabled && !entries[i].isSeparator) {
+                    currentIndex = i;
+                    return;
+                }
+            }
+        }
+
         anchors.fill: parent
-        anchors.margins: Appearance.spaceExtraSmall
+        anchors.margins: Appearance.spaceMedium
         clip: true
+        focus: true
         model: opener.children
-        spacing: Appearance.spaceMicro
         currentIndex: -1
-        keyNavigationWraps: true
-        focus: root.visible
         boundsBehavior: Flickable.StopAtBounds
+        Keys.onUpPressed: step(-1)
+        Keys.onDownPressed: step(1)
+        Keys.onReturnPressed: selectedRow?.activate()
+        Keys.onEnterPressed: selectedRow?.activate()
+        Keys.onSpacePressed: selectedRow?.activate()
+        Keys.onRightPressed: selectedRow?.openBranch()
+        Keys.onLeftPressed: if (menuWindow.parentMenu) menuWindow.visible = false
+        Keys.onEscapePressed: menuWindow.visible = false
 
         delegate: MouseArea {
             id: row
 
+            required property QsMenuEntry modelData
             required property int index
-            required property var modelData
-            readonly property bool separator: modelData?.isSeparator ?? false
-            readonly property bool entryEnabled: modelData?.enabled ?? false
-            readonly property bool hasSubmenu: modelData?.hasChildren ?? false
+            readonly property bool selected: ListView.isCurrentItem && enabled
 
+            function openBranch() {
+                if (enabled && modelData.hasChildren && !branch.item)
+                    branch.setSource("StyledMenu.qml", { target: row, menu: modelData, parentMenu: menuWindow, visible: true });
+                else if (enabled && branch.item)
+                    (branch.item as PopupWindow).visible = true;
+            }
             function activate() {
-                if (!entryEnabled || separator)
-                    return;
-                if (hasSubmenu)
-                    list.currentIndex = index;
+                if (!enabled) return;
+                if (modelData.hasChildren) openBranch();
                 else {
                     modelData.triggered();
-                    root.closeHierarchy();
+                    menuWindow.dismissAll();
                 }
             }
 
             width: list.width
-            implicitHeight: separator ? Appearance.spaceCompact : 28
-            height: implicitHeight
-            opacity: entryEnabled ? 1 : 0.45
-            enabled: !!modelData && !separator
+            height: modelData.isSeparator ? Appearance.spaceLarge : Math.max(28, label.implicitHeight + 2 * Appearance.spaceMedium)
+            enabled: modelData.enabled && !modelData.isSeparator
             hoverEnabled: true
-            cursorShape: entryEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onEntered: list.currentIndex = index
             onClicked: activate()
+            onSelectedChanged: if (!selected) branch.source = ""
+
+            Timer {
+                interval: 180
+                running: row.containsMouse && row.selected && row.modelData.hasChildren && menuWindow.visible
+                onTriggered: row.openBranch()
+            }
+            Loader { id: branch }
 
             Rectangle {
                 anchors.fill: parent
-                visible: !row.separator
-                radius: Appearance.cornerExtraSmall
-                color: row.containsMouse && row.entryEnabled ? Appearance.colSurfaceContainerLowHover : "transparent"
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Appearance.animationDuration
-                    }
-                }
+                radius: Appearance.spaceMedium
+                color: row.selected ? Appearance.colSecondaryContainer : "transparent"
             }
-
             Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: Appearance.spaceCompact
+                anchors.centerIn: parent
+                width: parent.width - 2 * Appearance.spaceLarge
                 height: 1
-                visible: row.separator
-                color: Appearance.colSecondaryContainer
+                visible: row.modelData.isSeparator
+                color: Appearance.colOutlineVariant
             }
-
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Appearance.spaceCompact
-                anchors.rightMargin: Appearance.spaceCompact
-                spacing: Appearance.spaceCompact
-                visible: !row.separator
-
-                MaterialSymbol {
-                    readonly property int buttonType: row.modelData?.buttonType ?? QsMenuButtonType.None
-                    visible: buttonType !== QsMenuButtonType.None
-                    text: {
-                        const state = row.modelData?.checkState;
-                        if (buttonType === QsMenuButtonType.RadioButton)
-                            return state === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked";
-                        if (state === Qt.PartiallyChecked)
-                            return "indeterminate_check_box";
-                        return state === Qt.Checked ? "check_box" : "check_box_outline_blank";
-                    }
-                }
+                anchors.leftMargin: Appearance.spaceLarge
+                anchors.rightMargin: Appearance.spaceLarge
+                spacing: Appearance.spaceLarge
+                visible: !row.modelData.isSeparator
+                opacity: row.enabled ? 1 : 0.38
 
                 IconImage {
-                    source: row.modelData?.icon ?? ""
-                    visible: source.toString() !== ""
+                    source: row.modelData.icon
+                    visible: row.modelData.icon !== ""
                     implicitSize: Appearance.iconMedium
-                    asynchronous: true
-                    mipmap: true
                 }
-
-                Item {
-                    id: labelViewport
-                    readonly property int overflow: Math.max(0, Math.ceil(label.implicitWidth - width))
+                StyledText {
+                    id: label
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-
-                    StyledText {
-                        id: label
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: labelViewport.width
-                        text: row.modelData?.text ?? ""
-                        font.pixelSize: Appearance.textMedium
-                        elide: Text.ElideRight
-
-                        states: State {
-                            name: "reading"
-                            when: root.visible && row.containsMouse && labelViewport.overflow > 0
-                            PropertyChanges {
-                                label.elide: Text.ElideNone
-                                label.width: labelViewport.width + labelViewport.overflow
-                                label.x: -labelViewport.overflow
-                            }
-                        }
-
-                        transitions: Transition {
-                            to: "reading"
-                            SequentialAnimation {
-                                PauseAnimation { duration: 400 }
-                                NumberAnimation {
-                                    property: "x"
-                                    duration: Math.round(labelViewport.overflow / 40 * 1000)
-                                }
-                            }
-                        }
-                    }
+                    text: row.modelData.text
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Appearance.textMedium
+                    color: row.selected ? Appearance.colOnSecondaryContainer : Appearance.colOnSurface
                 }
-
-                MaterialSymbol {
-                    visible: row.hasSubmenu
+                Text {
+                    readonly property bool radio: row.modelData.buttonType === QsMenuButtonType.RadioButton
+                    readonly property bool checked: row.modelData.checkState === Qt.Checked
+                    visible: row.modelData.buttonType !== QsMenuButtonType.None
+                    text: radio ? (checked ? "radio_button_checked" : "radio_button_unchecked")
+                        : row.modelData.checkState === Qt.PartiallyChecked ? "indeterminate_check_box"
+                        : checked ? "check_box" : "check_box_outline_blank"
+                    font.family: Appearance.iconFont
+                    font.pixelSize: Appearance.iconMedium
+                    color: Appearance.colPrimary
+                }
+                Text {
+                    visible: row.modelData.hasChildren
                     text: "chevron_right"
-                    iconSize: Appearance.iconMedium
-                    color: Appearance.colOutline
+                    font.family: Appearance.iconFont
+                    font.pixelSize: Appearance.iconMedium
+                    color: label.color
                 }
             }
-
-            Loader {
-                active: root.visible && row.hasSubmenu && list.currentIndex === row.index
-
-                function updateSource() {
-                    if (!active)
-                        source = "";
-                    else if (source.toString() === "")
-                        setSource("StyledMenu.qml", {
-                            target: row,
-                            menu: row.modelData,
-                            parentMenu: root,
-                            visible: true
-                        });
-                }
-
-                onActiveChanged: updateSource()
-                // A delegate may be created already current.
-                Component.onCompleted: updateSource()
-            }
-        }
-
-        Keys.onEscapePressed: root.close()
-        Keys.onReturnPressed: currentItem?.activate()
-        Keys.onRightPressed: {
-            if (currentItem?.hasSubmenu)
-                currentItem.activate();
         }
     }
 }
