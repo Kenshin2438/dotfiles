@@ -45,7 +45,6 @@ hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "
 -- uncomment all if you wish to use that.
 hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
 hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
-hl.workspace_rule({ workspace = "s[true]", layout_opts = { special_scale_factor = 0.85 } })
 hl.window_rule({
   name = "no-gaps-wtv1",
   match = { float = false, workspace = "w[tv1]" },
@@ -202,8 +201,6 @@ local terminal = "kitty"
 hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
 local menu = "fuzzel"
 hl.bind("SUPER + space", hl.dsp.exec_cmd(menu))
-local lock = "pidof hyprlock || hyprlock"
-hl.bind("SUPER + L", hl.dsp.exec_cmd(lock))
 
 -- Window/Session actions
 hl.bind("SUPER + Q", hl.dsp.window.close())
