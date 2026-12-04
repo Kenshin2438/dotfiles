@@ -25,3 +25,8 @@ output_path = '~/.config/gtk-3.0/gtk.css'
 [templates.gtk4]
 input_path = './templates/gtk-4.0/gtk.css'
 output_path = '~/.config/gtk-4.0/gtk.css'
+
+[templates.hyprland]
+input_path = './templates/hyprland/matugen.lua'
+output_path = '~/.config/hypr/matugen.lua'
+post_hook = '[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl reload'

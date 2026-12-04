@@ -32,6 +32,7 @@
 
 ## Matugen
 .config/fuzzel/matugen.ini
+.config/hypr/matugen.lua
 .config/kitty/matugen.conf
 
 ## Neovim

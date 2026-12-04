@@ -82,6 +82,16 @@ hl.window_rule({
   no_focus = true,
 })
 
+-- Keep the default palette until Matugen has generated a theme.
+local loaded, palette = pcall(require, "matugen")
+if not loaded or type(palette) ~= "table" then
+  palette = {
+    active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
+    inactive_border = "rgba(595959aa)",
+    shadow = 0xee1a1a1a,
+  }
+end
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
   general = {
@@ -90,8 +100,8 @@ hl.config({
     border_size = 2,
 
     col = {
-      active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
-      inactive_border = "rgba(595959aa)",
+      active_border = palette.active_border,
+      inactive_border = palette.inactive_border,
     },
 
     -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -115,7 +125,7 @@ hl.config({
       enabled = true,
       range = 4,
       render_power = 3,
-      color = 0xee1a1a1a,
+      color = palette.shadow,
     },
 
     blur = {
