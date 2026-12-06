@@ -171,6 +171,9 @@ hl.config({
   xwayland = {
     force_zero_scaling = true,
   },
+   render = {
+    cm_auto_hdr = 0, -- Disable auto-switch to HDR in fullscreen
+  }
 })
 
 ---------------
@@ -215,8 +218,6 @@ hl.bind("SUPER + space", hl.dsp.exec_cmd(menu))
 -- Window/Session actions
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind("SUPER + P", hl.dsp.window.pseudo())
-hl.bind("SUPER + J", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind("SUPER + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + delete", hl.dsp.exec_cmd("uwsm stop"))
 
@@ -225,6 +226,13 @@ hl.bind("SUPER + left", hl.dsp.focus({ direction = "left" }))
 hl.bind("SUPER + right", hl.dsp.focus({ direction = "right" }))
 hl.bind("SUPER + up", hl.dsp.focus({ direction = "up" }))
 hl.bind("SUPER + down", hl.dsp.focus({ direction = "down" }))
+
+-- Resize the active window with mainMod + SHIFT + arrow keys
+local resize_step = 30
+hl.bind("SUPER + SHIFT + left", hl.dsp.window.resize({ x = -resize_step, y = 0, relative = true }), { repeating = true })
+hl.bind("SUPER + SHIFT + right", hl.dsp.window.resize({ x = resize_step, y = 0, relative = true }), { repeating = true })
+hl.bind("SUPER + SHIFT + up", hl.dsp.window.resize({ x = 0, y = -resize_step, relative = true }), { repeating = true })
+hl.bind("SUPER + SHIFT + down", hl.dsp.window.resize({ x = 0, y = resize_step, relative = true }), { repeating = true })
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
