@@ -212,8 +212,7 @@ hl.device({
 -- Application shortcuts
 local terminal = "kitty"
 hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
-local menu = "fuzzel"
-hl.bind("SUPER + space", hl.dsp.exec_cmd(menu))
+hl.bind("SUPER + space", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 
 -- Window/Session actions
 hl.bind("SUPER + Q", hl.dsp.window.close())

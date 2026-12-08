@@ -49,6 +49,7 @@ archlinux: \
   (link dotfiles/".config/qq-flags.conf"          config/"qq-flags.conf") \
   (link dotfiles/".config/spotify-launcher.conf"  config/"spotify-launcher.conf") \
   (link dotfiles/".config/starship.toml"          config/"starship.toml") \
+  (link dotfiles/".config/xdg-terminals.list"     config/"xdg-terminals.list")
 
 # Link configs on WSL (CLI tools only)
 [linux]
