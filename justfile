@@ -33,7 +33,6 @@ archlinux: \
   (link dotfiles/"wallpapers"                     home/"wallpapers") \
   (link dotfiles/".agents"                        home/".agents") \
   (link dotfiles/".config/fontconfig"             config/"fontconfig") \
-  (link dotfiles/".config/fuzzel"                 config/"fuzzel") \
   (link dotfiles/".config/hypr"                   config/"hypr") \
   (link dotfiles/".config/kitty"                  config/"kitty") \
   (link dotfiles/".config/matugen"                config/"matugen") \

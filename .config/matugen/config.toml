@@ -10,10 +10,6 @@ input_path = './templates/colors.json'
 output_path = '~/.local/state/quickshell/user/generated/colors.json'
 
 ## Templates
-[templates.fuzzel]
-input_path = './templates/fuzzel/matugen.ini'
-output_path = '~/.config/fuzzel/matugen.ini'
-
 [templates.kitty]
 input_path = './templates/kitty/matugen.conf'
 output_path = '~/.config/kitty/matugen.conf'
