@@ -25,6 +25,7 @@ Variants {
         WlrLayershell.namespace: "quickshell:bar"
 
         RowLayout {
+            id: leftSide
             anchors.left: parent.left
             anchors.right: workspaces.left
             anchors.verticalCenter: parent.verticalCenter
@@ -37,7 +38,9 @@ Variants {
                 Layout.preferredWidth: 0
                 screen: panel.screen
             }
+
             BarGroup {
+                id: resourceGroup
                 Resources {}
             }
         }
@@ -61,6 +64,8 @@ Variants {
                 ClockWidget {}
                 BatteryIndicator {}
             }
+            MediaWidget {}
+
             Item { Layout.fillWidth: true }
             BarGroup {
                 visible: tray.hasItems
