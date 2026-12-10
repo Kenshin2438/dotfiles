@@ -34,7 +34,7 @@ Singleton {
                 restart();
                 return;
             }
-            reader.command = ["brightnessctl", "-c", "backlight", "-d", device, "-e4", "-m", "info"];
+            reader.command = ["brightnessctl", "-c", "backlight", "-d", device, "-m", "info"];
             reader.running = true;
         }
     }
