@@ -68,6 +68,21 @@ local suppressMaximizeRule = hl.window_rule({
 -- suppressMaximizeRule:set_enabled(false)
 
 hl.window_rule({
+  name = "xdg-desktop-portal",
+  match = { class = "^xdg-desktop-portal-gtk$" },
+  float = true,
+  center = true,
+  stay_focused = true,
+})
+
+hl.window_rule({
+  name = "qq-popups",
+  match = { class = "^(QQ)$", title = "^(图片查看器)$" },
+  float = true,
+  center = true,
+})
+
+hl.window_rule({
   -- Fix some dragging issues with XWayland
   name = "fix-xwayland-drags",
   match = {
@@ -171,9 +186,9 @@ hl.config({
   xwayland = {
     force_zero_scaling = true,
   },
-   render = {
+  render = {
     cm_auto_hdr = 0, -- Disable auto-switch to HDR in fullscreen
-  }
+  },
 })
 
 ---------------
@@ -213,6 +228,10 @@ hl.device({
 local terminal = "kitty"
 hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
 hl.bind("SUPER + space", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+
+-- Screenshot
+hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
+hl.bind("SUPER + Print", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
 
 -- Window/Session actions
 hl.bind("SUPER + Q", hl.dsp.window.close())
