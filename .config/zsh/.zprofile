@@ -4,6 +4,6 @@ if [[ "$OSTYPE" == darwin* ]] && [[ -x /opt/homebrew/bin/brew ]]; then
 fi
 
 ## [Automatic] Start Hyprland (Linux only)
-if (( $+commands[uwsm] )) && uwsm check may-start; then
+if [ -z "$TMUX" ] && (( $+commands[uwsm] )) && uwsm check may-start; then
     exec uwsm start hyprland-uwsm.desktop
 fi
