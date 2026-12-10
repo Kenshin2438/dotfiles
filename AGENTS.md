@@ -6,19 +6,27 @@ Personal dotfiles repo (Linux/macOS/WSL/Windows), symlinked into place via `just
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) with the affected app/area as scope:
 
-```
-<type>(<scope>): <imperative summary>
-```
+## Documentation constraints
 
-- **Types** — classify by what the change _does_, not which files it touches:
-  - `feat`: the setup gains something new — a tool, a plugin, a capability.
-  - `fix`: something was broken or regressed and now works.
-  - `refactor`: same resulting behavior, different structure (moves, renames, format migrations).
-  - `chore`: routine upkeep that neither adds nor fixes — version bumps, removing dead configs, ignore rules.
-  - `docs`: documentation only.
-  - If none of `feat`/`fix`/`refactor`/`docs` applies, it is `chore`.
-- **Scope**: the config area being changed — `zsh`, `hypr`, `nvim`, `matugen`, `skills`, `just`, `gitignore`, `repo`, etc.
-  Omit the scope only when a change genuinely spans many unrelated areas.
-- **Summary**: imperative mood, lowercase, no trailing period.
-- **Body**: bullet points for the non-obvious _what_ and _why_; omit when the summary already says it all.
-- One topic per commit — group additions/removals by the area they belong to.
+- Limit changes to `docs/` and `README.md`, including creation and deletion, to the exact edits explicitly requested by the user.
+- If you find other errors, stale content, or broken links, finish the current task first. Then consolidate the findings into one report naming each file, problem, and proposed edit; wait for explicit approval before editing.
+- Store proactively created long-lived notes, such as research, test results, and review material, under `temp/`.
+- Ensure `temp/.gitignore` contains exactly `*` on a single line so Git ignores everything in that directory.
+
+## Code style
+
+- Use descriptive names. Avoid short or unclear abbreviations unless they are conventional.
+- Split code by responsibility and keep local helper layers shallow.
+- Prefer early returns over deep nesting; give each block one responsibility.
+
+## Comments
+
+- Code must be self-explanatory.
+- Keep only necessary comments. Explain WHY, not WHAT.
+- Comments are maintained with the code.
+
+## Post-coding report
+
+- For executable code, explain the main execution path from the entry point through the modified code, including relevant callers and callees.
+- For declarative configuration, explain the load or dependency path and the affected runtime behavior.
+- Include a D2 source diagram when the execution or dependency path benefits from visualization, using ELK for layout.
