@@ -22,7 +22,6 @@ macos: \
   (link dotfiles/".config/opencode"               config/"opencode") \
   (link dotfiles/".config/kitty"                  config/"kitty") \
   (link dotfiles/".config/VSCodium"               home/"Library/Application Support/VSCodium") \
-  (link dotfiles/".config/zed"                    config/"zed") \
   (link dotfiles/".config/zsh"                    config/"zsh") \
   (link dotfiles/".config/starship.toml"          config/"starship.toml") \
 
@@ -42,7 +41,7 @@ archlinux: \
   (link dotfiles/".config/quickshell"             config/"quickshell") \
   (link dotfiles/".config/spicetify"              config/"spicetify") \
   (link dotfiles/".config/uwsm"                   config/"uwsm") \
-  (link dotfiles/".config/zed"                    config/"zed") \
+  (link dotfiles/".config/VSCodium/"              config/"VSCodium") \
   (link dotfiles/".config/zsh"                    config/"zsh") \
   (link dotfiles/".config/electron-flags.conf"    config/"electron-flags.conf") \
   (link dotfiles/".config/qq-flags.conf"          config/"qq-flags.conf") \
@@ -63,7 +62,6 @@ windows: \
   (link dotfiles/".config/starship.toml"          config/"starship.toml") \
   (link dotfiles/".config/nvim"                   env("LOCALAPPDATA")/"nvim") \
   (link dotfiles/".config/nushell"                env("APPDATA")/"nushell") \
-  (link dotfiles/".config/zed"                    env("APPDATA")/"Zed") \
   (link dotfiles/".config/VSCodium"               env("APPDATA")/"VSCodium") \
   (link dotfiles/".config/spicetify"              env("APPDATA")/"spicetify") \
   (link dotfiles/".config/powershell/Microsoft.PowerShell_profile.ps1" home/"Documents/PowerShell/Microsoft.PowerShell_profile.ps1") \

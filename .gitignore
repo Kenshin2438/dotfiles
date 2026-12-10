@@ -3,7 +3,6 @@
 
 ## Editor
 .vscode/
-.zed/
 
 ## Agents
 .agents/**
@@ -19,11 +18,6 @@
 !.config/VSCodium/User/
 .config/VSCodium/User/*
 !.config/VSCodium/User/settings.json
-
-## Zeditor
-.config/zed/**
-!.config/zed/settings.json
-!.config/zed/AGENTS.md
 
 ## Hyprland
 .config/hypr/workspaces.conf
