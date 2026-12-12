@@ -4,13 +4,13 @@
   "presets": {
     "openai": {
       "orchestrator": {
-        "model": "hust/gpt-6.2-sol",
+        "model": "hust/gpt-6.3-astra",
         "variant": "xhigh",
         "skills": ["*"],
         "mcps": ["*"]
       },
       "oracle": {
-        "model": "hust/gpt-6.2-astra",
+        "model": "hust/gpt-6.3-astra",
         "variant": "max",
         "skills": ["simplify", "requesting-code-review"]
       },
@@ -18,10 +18,10 @@
         "model": "hust/gpt-6.2-sol",
         "variant": "high",
         "skills": [],
-        "mcps": [ "context7", "gh_grep" ]
+        "mcps": ["context7", "gh_grep"]
       },
       "designer": {
-        "model": "hust/gpt-6.2-astra",
+        "model": "hust/gpt-6.3-astra",
         "variant": "high",
         "skills": []
       },

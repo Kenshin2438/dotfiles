@@ -22,9 +22,9 @@
             }
           }
         },
-        "gpt-6.2-astra": {
-          "modelID": "gpt-6.2-astra",
-          "name": "GPT 6.2 Astra",
+        "gpt-6.3-astra": {
+          "modelID": "gpt-6.3-astra",
+          "name": "GPT 6.3 Astra",
           "limit": {
             "context": 1050000,
             "output": 128000
