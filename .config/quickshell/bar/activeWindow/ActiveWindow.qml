@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.shared
+import qs.shared.components
 
 Column {
     id: root

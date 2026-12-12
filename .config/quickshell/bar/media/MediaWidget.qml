@@ -1,24 +1,21 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import qs.shared
+import qs.shared.components
 
 MouseArea {
     id: root
     objectName: "mediaEntry"
 
-    property real widthBudget: 280
     readonly property string title: Media.player?.trackTitle || Media.player?.identity || "Media"
-    readonly property bool compact: widthBudget < 80 || width < Math.min(80, Math.floor(titleMetrics.advanceWidth + 32))
 
     function openPopup() {
         if (Media.player) popup.visible = true;
     }
 
     visible: Media.player !== null
-    Layout.minimumWidth: 32
-    implicitWidth: widthBudget < 80 ? 32 : Math.min(widthBudget, 280, Math.ceil(titleMetrics.advanceWidth) + 32)
+    implicitWidth: Math.min(280, label.x + label.implicitWidth + Appearance.spaceLarge)
     implicitHeight: Appearance.barHeight
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
     hoverEnabled: true
@@ -32,23 +29,16 @@ MouseArea {
         else if (event.button === Qt.RightButton && Media.player?.canGoNext) Media.player.next();
     }
 
-    Rectangle {
-        anchors.fill: parent
-        anchors.topMargin: Appearance.spaceMedium
-        anchors.bottomMargin: Appearance.spaceMedium
-        radius: 12
+    Pill {
+        anchors.centerIn: parent
+        width: parent.width
+        height: Appearance.barGroupHeight
         color: root.containsMouse || popup.visible ? Appearance.colSecondaryContainer : Appearance.colSurfaceContainerLow
         Behavior on color { ColorAnimation { duration: Appearance.animationDuration } }
     }
-    TextMetrics {
-        id: titleMetrics
-        text: root.title
-        font.family: Appearance.mainFont
-        font.pixelSize: Appearance.textMedium
-    }
     Text {
         id: glyph
-        x: root.compact ? (root.width - width) / 2 : 6
+        x: Appearance.spaceLarge
         anchors.verticalCenter: parent.verticalCenter
         width: Appearance.iconMedium
         horizontalAlignment: Text.AlignHCenter
@@ -58,13 +48,13 @@ MouseArea {
         font.pixelSize: Appearance.iconMedium
     }
     StyledText {
-        x: 6 + glyph.width + Appearance.spaceMedium
+        id: label
+        x: glyph.x + glyph.width + Appearance.spaceMedium
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(0, root.width - x - 6)
-        visible: !root.compact
+        width: Math.max(0, root.width - x - Appearance.spaceLarge)
         text: root.title
         textFormat: Text.PlainText
-        font: titleMetrics.font
+        font.pixelSize: Appearance.textMedium
         elide: Text.ElideRight
     }
     MediaPopup { id: popup; target: root }

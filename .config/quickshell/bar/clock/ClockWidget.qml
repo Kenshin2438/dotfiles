@@ -1,5 +1,5 @@
 import Quickshell
-import qs.shared
+import qs.shared.components
 
 StyledText {
     text: Qt.formatDateTime(clock.date, "yyyy/MM/dd HH:mm")

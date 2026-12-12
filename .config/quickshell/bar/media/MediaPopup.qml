@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import qs.shared
+import qs.shared.components
 
 PopupWindow {
     id: root

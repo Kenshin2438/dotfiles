@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.shared
+import qs.shared.components
 
 MouseArea {
     id: indicator

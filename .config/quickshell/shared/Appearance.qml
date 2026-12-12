@@ -78,7 +78,9 @@ Singleton {
 
     readonly property int iconMedium: 16
 
-    readonly property int barHeight: 36
+    readonly property int barHeight: 40
+    readonly property int barGroupHeight: 30
+    readonly property int barSpacing: 10
     readonly property int animationDuration: 200
 
     function role(name, fallback) {

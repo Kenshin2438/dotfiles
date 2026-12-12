@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Services.UPower
 import qs.shared
+import qs.shared.components
 
 Pill {
     id: root
@@ -10,8 +11,8 @@ Pill {
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging
     readonly property bool lowBattery: charge <= 0.2 && !charging
 
-    implicitWidth: 48
-    implicitHeight: 18
+    implicitWidth: Math.max(48, label.implicitWidth + 2 * Appearance.spaceMedium)
+    implicitHeight: 20
     visible: battery?.ready === true && battery.type === UPowerDeviceType.Battery && battery.isPresent
     color: Appearance.colSurfaceContainerHighest
 

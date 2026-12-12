@@ -4,12 +4,18 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.audio
+import qs.bar.activeWindow
+import qs.bar.audioIndicator
+import qs.bar.batteryIndicator
+import qs.bar.clock
 import qs.bar.media
+import qs.bar.networkIndicator
+import qs.bar.notificationIndicator
 import qs.bar.resources
+import qs.bar.sysTray
 import qs.bar.workspaces
-import qs.notifications
 import qs.shared
+import qs.shared.components
 
 Variants {
     id: bar
@@ -36,65 +42,69 @@ Variants {
         WlrLayershell.namespace: "quickshell:bar"
 
         RowLayout {
-            id: leftSide
             anchors.left: parent.left
-            anchors.right: workspaces.left
+            anchors.right: center.left
+            anchors.margins: Appearance.barSpacing
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: Appearance.spaceLarge
-            anchors.rightMargin: Appearance.spaceMedium
-            spacing: Appearance.spaceMedium
+            spacing: Appearance.barSpacing
 
             ActiveWindow {
+                screen: panel.screen
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
-                screen: panel.screen
             }
 
-            BarGroup {
-                id: resourceGroup
-                Resources {}
-            }
+            MediaWidget {}
         }
 
         BarGroup {
-            id: workspaces
+            id: center
             anchors.centerIn: parent
-            horizontalPadding: Appearance.spaceSmall
-            Workspaces { screen: panel.screen }
+            horizontalPadding: Appearance.spaceMedium
+
+            Workspaces {
+                screen: panel.screen
+                workspaceButtonWidth: 26
+            }
         }
 
         RowLayout {
-            anchors.left: workspaces.right
+            anchors.left: center.right
             anchors.right: parent.right
+            anchors.margins: Appearance.barSpacing
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: Appearance.spaceMedium
-            anchors.rightMargin: Appearance.spaceLarge
-            spacing: Appearance.spaceMedium
+            spacing: Appearance.barSpacing
 
             BarGroup {
                 ClockWidget {}
                 BatteryIndicator {}
-                AudioIndicator {
-                    available: Volume.available
-                    muted: Volume.muted
-                    percentage: Volume.percentage
-                }
                 NotificationIndicator {
                     count: bar.notificationCount
                     active: bar.notificationPanelOpen
                     onActivated: bar.notificationsRequested(panel.screen)
                 }
             }
-            MediaWidget {}
 
             Item { Layout.fillWidth: true }
+
             BarGroup {
                 visible: tray.hasItems
+
                 SysTray {
                     id: tray
-                    spacing: Appearance.spaceMedium
+                    spacing: Appearance.spaceMedium + Appearance.spaceSmall
                 }
             }
+
+            BarGroup {
+                NetworkIndicator {}
+                AudioIndicator {
+                    available: Volume.available
+                    muted: Volume.muted
+                    percentage: Volume.percentage
+                }
+            }
+            Resources {}
         }
     }
 }

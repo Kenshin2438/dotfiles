@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.shared
+import qs.shared.components
 
 MouseArea {
     id: root

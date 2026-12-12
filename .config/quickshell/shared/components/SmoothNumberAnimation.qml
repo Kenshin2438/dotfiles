@@ -1,4 +1,5 @@
 import QtQuick
+import qs.shared
 
 NumberAnimation {
     duration: Appearance.animationDuration

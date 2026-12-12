@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import qs.shared
+import qs.shared.components
 
 SearchPanel {
     id: panel

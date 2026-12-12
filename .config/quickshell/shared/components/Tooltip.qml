@@ -1,10 +1,13 @@
 import QtQuick
 import Quickshell
+import qs.shared
 
 PopupWindow {
     property alias text: label.text
     anchor.edges: Edges.Bottom
     anchor.gravity: Edges.Bottom
+    anchor.margins.bottom: -Appearance.spaceLarge
+    mask: Region {}
     implicitWidth: label.implicitWidth
     implicitHeight: label.implicitHeight
     color: "transparent"

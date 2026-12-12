@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import qs.shared
+import qs.shared.components
 
 RowLayout {
     readonly property bool hasItems: SystemTray.items.values.length > 0

@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Services.Notifications
 import qs.shared
+import qs.shared.components
 
 OverlayPanel {
     id: panel

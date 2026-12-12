@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.shared
+import qs.shared.components
 
 SearchPanel {
     id: launcher

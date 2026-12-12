@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import qs.shared
 
 MultiEffect {
     property color sourceColor: "black"

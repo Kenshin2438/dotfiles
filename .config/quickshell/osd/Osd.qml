@@ -5,8 +5,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs.audio
 import qs.shared
+import qs.shared.components
 
 PanelWindow {
     id: osd
@@ -31,7 +31,7 @@ PanelWindow {
     anchors.top: true
     margins.top: Appearance.barHeight + Appearance.spaceLarge
     implicitWidth: 216
-    implicitHeight: Appearance.barHeight
+    implicitHeight: 36
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay

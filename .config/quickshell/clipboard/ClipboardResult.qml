@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.shared
+import qs.shared.components
 
 SearchResult {
     id: row

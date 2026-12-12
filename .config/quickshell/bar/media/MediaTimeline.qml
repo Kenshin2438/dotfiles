@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.shared
+import qs.shared.components
 
 RowLayout {
     id: root

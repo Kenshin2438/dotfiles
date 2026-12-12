@@ -1,4 +1,5 @@
 import QtQuick
+import qs.shared
 
 Text {
     renderType: Text.NativeRendering
