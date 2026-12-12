@@ -2,6 +2,8 @@
 export PATH="$HOME/.spicetify:$PATH"
 # kimi-code
 export PATH="$HOME/.kimi-code/bin:$PATH"
+export KIMI_DISABLE_TELEMETRY=1
+export KIMI_CODE_AGENT_SWARM_MAX_CONCURRENCY=3
 # huawei-deveco
 export PATH="$HOME/Huawei/command-line-tools/bin:$PATH"
 export PATH="$HOME/Huawei/command-line-tools/sdk/default/openharmony/toolchains:$PATH"
