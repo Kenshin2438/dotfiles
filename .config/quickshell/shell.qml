@@ -2,16 +2,23 @@
 //@ pragma UseQApplication
 
 import Quickshell
-import qs.modules.bar
-import qs.modules.launcher
-import qs.modules.notifications
-import qs.modules.osd
-import qs.modules.wallpaper
+import qs.bar
+import qs.clipboard
+import qs.launcher
+import qs.notifications
+import qs.osd
+import qs.wallpaper
 
 ShellRoot {
     Wallpaper {}
-    Bar {}
     AppLauncher {}
-    NotificationPopups {}
     Osd {}
+    Clipboard {}
+    NotificationCenter { id: notificationCenter }
+
+    Bar {
+        notificationCount: notificationCenter.count
+        notificationPanelOpen: notificationCenter.panelOpen
+        onNotificationsRequested: screen => notificationCenter.toggle(screen)
+    }
 }

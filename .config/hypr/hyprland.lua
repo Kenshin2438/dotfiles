@@ -228,6 +228,8 @@ hl.device({
 local terminal = "kitty"
 hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
 hl.bind("SUPER + space", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+hl.bind("SUPER + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
+hl.bind("SUPER + N", hl.dsp.exec_cmd("qs ipc call messages toggle"))
 
 -- Screenshot
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
@@ -235,7 +237,6 @@ hl.bind("SUPER + Print", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
 
 -- Window/Session actions
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + delete", hl.dsp.exec_cmd("uwsm stop"))
 
