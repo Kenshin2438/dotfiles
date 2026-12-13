@@ -38,7 +38,7 @@ SearchPanel {
     onAccepted: app => {
         if (!app?.id)
             return;
-        const desktopId = app.id.endsWith(".desktop") ? app.id : app.id + ".desktop";
+        const desktopId = app.id + ".desktop";
         close();
         Quickshell.execDetached(["uwsm", "app", "--", desktopId]);
     }
