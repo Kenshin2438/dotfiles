@@ -12,7 +12,10 @@ Singleton {
     readonly property string device: status.route?.dev ?? ""
     readonly property string address: status.route?.prefsrc ?? status.route?.src ?? ""
     readonly property bool hasRoute: device !== "" && address !== ""
-    readonly property bool wireless: Networking.devices.values.some(adapter => adapter.name === root.device && adapter.type === DeviceType.Wifi)
+    readonly property WifiDevice wifiDevice: Networking.devices.values.find(
+        adapter => adapter.name === root.device && adapter.type === DeviceType.Wifi
+    ) ?? null
+    readonly property string ssid: wifiDevice?.networks.values.find(network => network.connected)?.name ?? ""
 
     Timer {
         interval: 5000

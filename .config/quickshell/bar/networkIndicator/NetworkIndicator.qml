@@ -11,7 +11,7 @@ Item {
 
     StyledText {
         anchors.centerIn: parent
-        text: !Network.hasRoute ? "wifi_off" : Network.wireless ? "wifi" : "lan"
+        text: !Network.hasRoute ? "wifi_off" : Network.wifiDevice ? "wifi" : "lan"
         font.family: Appearance.iconFont
         font.pixelSize: Appearance.iconMedium
         color: Network.hasRoute ? Appearance.colTertiary : Appearance.colOnSurfaceVariant
@@ -22,6 +22,12 @@ Item {
         id: details
         anchor.item: indicator
         visible: hover.hovered
-        text: Network.hasRoute ? `Interface: ${Network.device}\nIP: ${Network.address}` : "Offline"
+        text: {
+            if (!Network.hasRoute)
+                return "Offline";
+
+            const connection = `Interface: ${Network.device}\nIP: ${Network.address}`;
+            return Network.ssid ? `Wi-Fi: ${Network.ssid}\n${connection}` : connection;
+        }
     }
 }
