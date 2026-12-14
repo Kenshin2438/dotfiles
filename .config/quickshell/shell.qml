@@ -15,11 +15,6 @@ ShellRoot {
     AppLauncher {}
     Osd {}
     Clipboard {}
-    NotificationCenter { id: notificationCenter }
-
-    Bar {
-        notificationCount: notificationCenter.count
-        notificationPanelOpen: notificationCenter.panelOpen
-        onNotificationsRequested: screen => notificationCenter.toggle(screen)
-    }
+    NotificationCenter {}
+    Bar {}
 }

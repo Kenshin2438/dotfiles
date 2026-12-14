@@ -1,11 +1,11 @@
+import QtQuick
 import Quickshell
+import qs.shared
 
 Scope {
-    readonly property int count: NotificationQueue.pending.length
-    readonly property bool panelOpen: panel.visible
-
-    function toggle(screen: ShellScreen): void {
-        panel.toggle(screen);
+    Connections {
+        target: Notifications
+        function onOpenPanelRequested() { panel.open(null); }
     }
 
     NotificationPanel {

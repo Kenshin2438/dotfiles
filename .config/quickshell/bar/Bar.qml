@@ -18,12 +18,6 @@ import qs.shared
 import qs.shared.components
 
 Variants {
-    id: bar
-
-    required property int notificationCount
-    required property bool notificationPanelOpen
-    signal notificationsRequested(ShellScreen screen)
-
     model: Quickshell.screens
 
     PanelWindow {
@@ -78,11 +72,7 @@ Variants {
             BarGroup {
                 ClockWidget {}
                 BatteryIndicator {}
-                NotificationIndicator {
-                    count: bar.notificationCount
-                    active: bar.notificationPanelOpen
-                    onActivated: bar.notificationsRequested(panel.screen)
-                }
+                NotificationIndicator {}
             }
 
             Item { Layout.fillWidth: true }
