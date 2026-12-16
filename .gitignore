@@ -10,7 +10,7 @@
 ## Mihomo
 .config/mihomo/**
 !.config/mihomo/config.template.yaml
-!.config/mihomo/build-config.ps1
+!.config/mihomo/build-config.nu
 !.config/mihomo/MihomoLauncher.ps1
 
 ## VSCodium
