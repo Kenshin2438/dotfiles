@@ -1,3 +1,5 @@
+export EDITOR=nvim
+
 # spiectify-cli
 export PATH="$HOME/.spicetify:$PATH"
 # kimi-code
