@@ -105,6 +105,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "looking-glass",
+  match = { class = "^looking-glass-client$" },
+  fullscreen = true,
+  workspace = "special:vm",
+})
+
+hl.window_rule({
   name = "fix-xwayland-drags",
   match = {
     class = "^$",
@@ -151,6 +158,8 @@ end
 
 hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+-- Keep the VM toggle available while Looking Glass grabs the keyboard.
+hl.bind("SUPER + W", hl.dsp.workspace.toggle_special("vm"), { dont_inhibit = true })
 hl.bind("SUPER + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
