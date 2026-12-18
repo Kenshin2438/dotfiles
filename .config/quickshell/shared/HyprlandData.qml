@@ -39,6 +39,8 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            if (event.name === "custom" && event.data.startsWith("keyboard-lock,"))
+                return;
             if (!["openlayer", "closelayer", "screencast"].includes(event.name))
                 refreshTimer.restart();
         }

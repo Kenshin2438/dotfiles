@@ -1,103 +1,51 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
 import qs.shared
-import qs.shared.components
 
-PanelWindow {
+OsdWindow {
     id: osd
 
-    readonly property ShellScreen targetScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
-        ?? Quickshell.screens[0] ?? null
-    property bool shown: false
-    property string symbol: "light_mode"
     property int percentage: 0
     property bool muted: false
 
-    function present(icon: string, level: int, isMuted: bool) {
-        symbol = icon;
+    function presentLevel(symbol: string, value: int, isMuted: bool): void {
+        percentage = value;
         muted = isMuted;
-        percentage = level;
-        shown = true;
-        hideTimer.restart();
+        present(symbol, level);
     }
-
-    screen: targetScreen
-    visible: targetScreen !== null && shown
-    anchors.top: true
-    margins.top: Appearance.barHeight + Appearance.spaceLarge
-    implicitWidth: 216
-    implicitHeight: 36
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickshell:level-osd"
-    mask: Region {}
 
     Connections {
         target: Brightness
-        function onChanged() {
-            osd.present("light_mode", Brightness.percentage, false);
-        }
+        function onChanged() { osd.presentLevel("light_mode", Brightness.percentage, false); }
     }
 
     Connections {
         target: Volume
         function onChanged() {
-            osd.present(Volume.muted ? "volume_off" : "volume_up", Volume.percentage, Volume.muted);
+            osd.presentLevel(Volume.muted ? "volume_off" : "volume_up", Volume.percentage, Volume.muted);
         }
     }
 
-    Timer {
-        id: hideTimer
-        interval: 1500
-        onTriggered: osd.shown = false
+    Component {
+        id: level
+        LevelOsd {
+            percentage: osd.percentage
+            muted: osd.muted
+        }
     }
 
-    Pill {
-        anchors.fill: parent
-        color: Appearance.colSurfaceContainerHigh
-        border.color: Appearance.colOutlineVariant
+    KeyboardLockOsd {
+        window: osd
+        key: "caps_lock"
+        symbol: "keyboard_capslock"
+        label: "Caps Lock"
+    }
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Appearance.spaceLarge * 2
-            anchors.rightMargin: Appearance.spaceLarge * 2
-            spacing: Appearance.spaceLarge
-
-            Text {
-                text: osd.symbol
-                font.family: Appearance.iconFont
-                font.pixelSize: Appearance.iconMedium
-                color: Appearance.colPrimary
-            }
-            Pill {
-                id: track
-                Layout.fillWidth: true
-                implicitHeight: Appearance.spaceLarge
-                color: Appearance.colSurfaceContainerHighest
-
-                Pill {
-                    visible: !osd.muted
-                    width: track.width * Math.max(0, Math.min(100, osd.percentage)) / 100
-                    height: track.height
-                    color: Appearance.colPrimary
-
-                    Behavior on width {
-                        enabled: osd.visible
-                        SmoothNumberAnimation {}
-                    }
-                }
-            }
-            StyledText {
-                Layout.preferredWidth: Math.max(4 * Appearance.textMedium, implicitWidth)
-                horizontalAlignment: Text.AlignRight
-                text: osd.muted ? "Muted" : `${osd.percentage}%`
-            }
-        }
+    KeyboardLockOsd {
+        window: osd
+        key: "num_lock"
+        symbol: "dialpad"
+        label: "Num Lock"
     }
 }

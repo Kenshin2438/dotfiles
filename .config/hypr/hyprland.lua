@@ -165,6 +165,38 @@ hl.bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
+-- XKB updates after the callback, on press for locking and on release for unlocking.
+local function watch_lock(key, field)
+  local previous_states = {}
+
+  local function report_changes()
+    for keyboard, was_active in pairs(previous_states) do
+      local active = keyboard[field]
+      if active ~= nil and active ~= was_active then
+        hl.dispatch(hl.dsp.event("keyboard-lock," .. field .. (active and ",on" or ",off")))
+      end
+    end
+    previous_states = {}
+  end
+
+  local function observe()
+    -- Another key event can arrive before the timer runs.
+    report_changes()
+    for _, device in ipairs(hl.get_devices()) do
+      if device.type == "keyboard" then
+        previous_states[device] = device[field]
+      end
+    end
+    hl.timer(report_changes, { type = "oneshot", timeout = 1 })
+  end
+
+  hl.bind(key, observe, { non_consuming = true, ignore_mods = true, transparent = true })
+  hl.bind(key, observe, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
+end
+
+watch_lock("Caps_Lock", "caps_lock")
+watch_lock("Num_Lock", "num_lock")
+
 -- Laptop controls
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
