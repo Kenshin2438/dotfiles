@@ -14,7 +14,6 @@ MouseArea {
 
     required property var screen
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    readonly property var liveMonitorData: HyprlandData.monitors.find(item => item.id === monitor?.id)
     readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
     readonly property int activeWorkspace: monitor?.activeWorkspace?.id ?? 1
     readonly property int fakeWorkspace: activeWindow?.activated ? -9999 : activeWorkspace
@@ -37,7 +36,7 @@ MouseArea {
                 iconPath: hasIcon ? Quickshell.iconPath(iconName) : ""
             };
         })
-    readonly property string specialWorkspaceName: liveMonitorData?.specialWorkspace?.name.replace("special:", "") ?? ""
+    readonly property string specialWorkspaceName: monitor?.lastIpcObject.specialWorkspace?.name?.replace("special:", "") ?? ""
     readonly property bool specialWorkspaceActive: specialWorkspaceName !== ""
     property real specialBlur: specialWorkspaceActive ? 1 : 0
     property int workspaceButtonWidth: 24
@@ -255,7 +254,6 @@ MouseArea {
                         anchors.rightMargin: (parent.implicitWidth - root.workspaceButtonWidth) / 2 + cornerMargin
                         source: workspaceApp.display.iconPath
                         implicitSize: root.workspaceIconSize
-                        asynchronous: true
                         visible: false
                         layer.enabled: true
                         Behavior on cornerMargin {

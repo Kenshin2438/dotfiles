@@ -4,24 +4,40 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 
 Singleton {
     id: root
 
-    property var windowList: []
-    property var monitors: []
+    function refresh(): void {
+        Hyprland.refreshToplevels();
+        Hyprland.refreshMonitors();
+    }
 
-    function biggestWindowForWorkspace(workspaceId) {
+    // A move event can change the live workspace before the new geometry arrives.
+    readonly property var windowsByWorkspace: {
+        const groups = {};
+        for (const toplevel of Hyprland.toplevels.values) {
+            const client = toplevel.lastIpcObject;
+            const workspaceId = client.workspace?.id;
+            if (!workspaceId || !client.mapped || client.hidden)
+                continue;
+            if (!groups[workspaceId])
+                groups[workspaceId] = [];
+            groups[workspaceId].push(toplevel);
+        }
+        return groups;
+    }
+
+    function biggestWindowForWorkspace(workspaceId: int): var {
         let largest = null;
         let largestArea = 0;
-        for (const window of windowList) {
-            if (window.workspace.id !== workspaceId)
-                continue;
-            const windowArea = (window.size?.[0] ?? 0) * (window.size?.[1] ?? 0);
-            if (windowArea > largestArea) {
-                largest = window;
-                largestArea = windowArea;
+        for (const toplevel of windowsByWorkspace[workspaceId] ?? []) {
+            const client = toplevel.lastIpcObject;
+            const [width, height] = client.size ?? [0, 0];
+            const area = width * height;
+            if (area > largestArea) {
+                largest = client;
+                largestArea = area;
             }
         }
         return largest;
@@ -30,10 +46,8 @@ Singleton {
     Timer {
         id: refreshTimer
         interval: 50
-        onTriggered: {
-            clients.running = true;
-            monitorQuery.running = true;
-        }
+        running: true
+        onTriggered: root.refresh()
     }
 
     Connections {
@@ -42,25 +56,7 @@ Singleton {
             if (event.name === "custom" && event.data.startsWith("keyboard-lock,"))
                 return;
             if (!["openlayer", "closelayer", "screencast"].includes(event.name))
-                refreshTimer.restart();
-        }
-    }
-
-    Component.onCompleted: refreshTimer.restart()
-
-    Process {
-        id: clients
-        command: ["hyprctl", "-j", "clients"]
-        stdout: StdioCollector {
-            onStreamFinished: root.windowList = JSON.parse(text)
-        }
-    }
-
-    Process {
-        id: monitorQuery
-        command: ["hyprctl", "-j", "monitors"]
-        stdout: StdioCollector {
-            onStreamFinished: root.monitors = JSON.parse(text)
+                refreshTimer.start();
         }
     }
 }

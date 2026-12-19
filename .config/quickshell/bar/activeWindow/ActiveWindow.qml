@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import qs.shared
 import qs.shared.components
 
@@ -17,12 +16,10 @@ Column {
             return null;
 
         // The last active window can linger after switching to an empty workspace.
-        const special = HyprlandData.monitors.find(item => item.id === monitor.id)?.specialWorkspace;
-        return workspace === monitor.activeWorkspace?.address || workspace === special?.address ? candidate : null;
+        const specialWorkspace = monitor.lastIpcObject.specialWorkspace;
+        return workspace === monitor.activeWorkspace?.address || workspace === specialWorkspace?.address ? candidate : null;
     }
-    readonly property var client: focused
-        ? (HyprlandData.windowList.find(window => window.address === `0x${focused.address}`) ?? focused.lastIpcObject)
-        : HyprlandData.biggestWindowForWorkspace(workspaceId)
+    readonly property var client: focused?.lastIpcObject ?? HyprlandData.biggestWindowForWorkspace(workspaceId)
 
     StyledText {
         width: root.width
