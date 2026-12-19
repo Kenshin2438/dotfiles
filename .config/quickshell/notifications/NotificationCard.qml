@@ -88,6 +88,12 @@ Rectangle {
                 font.pixelSize: Appearance.textMedium
                 color: card.accent
             }
+            StyledText {
+                text: Notifications.receivedTime(card.notification)
+                visible: text !== ""
+                font.pixelSize: Appearance.textMedium
+                color: Appearance.colOnSurfaceVariant
+            }
             Chip {
                 iconOnly: true
                 label: "close"
