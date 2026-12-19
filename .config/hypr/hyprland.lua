@@ -124,6 +124,12 @@ hl.window_rule({
   no_focus = true,
 })
 
+hl.layer_rule({
+  name = "quickshell-session-overlays",
+  match = { namespace = "^quickshell:session$" },
+  blur = true,
+})
+
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 -- Applications and screenshots
@@ -137,7 +143,8 @@ hl.bind("SUPER + Print", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
 -- Windows and session
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + F", hl.dsp.window.fullscreen())
-hl.bind("SUPER + delete", hl.dsp.exec_cmd("uwsm stop"))
+hl.bind("SUPER + L", hl.dsp.exec_cmd("qs ipc call lock activate"), { dont_inhibit = true })
+hl.bind("SUPER + delete", hl.dsp.exec_cmd("qs ipc call session toggle"))
 
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
   hl.bind("SUPER + " .. direction, hl.dsp.focus({ direction = direction }))

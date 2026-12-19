@@ -8,13 +8,28 @@ import qs.clipboard
 import qs.launcher
 import qs.notifications
 import qs.osd
+import qs.session
 import qs.shared.components
 
 ShellRoot {
-    Wallpaper {}
+    Wallpaper { id: wallpaper }
     AppLauncher {}
     Osd {}
     Clipboard {}
     NotificationCenter {}
     Bar {}
+
+    SessionLock {
+        id: screenLock
+        wallpaperPath: wallpaper.wallpaperPath
+        onLockedChanged: {
+            if (locked) {
+                session.close();
+            }
+        }
+    }
+    SessionPanel {
+        id: session
+        onLockRequested: suspendAfterLock => screenLock.lock(suspendAfterLock)
+    }
 }
