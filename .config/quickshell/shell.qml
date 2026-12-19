@@ -8,6 +8,7 @@ import qs.clipboard
 import qs.launcher
 import qs.notifications
 import qs.osd
+import qs.overview
 import qs.session
 import qs.shared.components
 
@@ -25,11 +26,17 @@ ShellRoot {
         onLockedChanged: {
             if (locked) {
                 session.close();
+                overview.close();
             }
         }
     }
     SessionPanel {
         id: session
         onLockRequested: suspendAfterLock => screenLock.lock(suspendAfterLock)
+        onVisibleChanged: if (visible) overview.close()
+    }
+    Overview {
+        id: overview
+        onVisibleChanged: if (visible) session.close()
     }
 }
