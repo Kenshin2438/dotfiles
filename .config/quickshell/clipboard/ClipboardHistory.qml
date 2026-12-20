@@ -21,7 +21,13 @@ Scope {
 
     function copy(entry): void {
         if (copier.running) return;
-        copier.exec(["bash", "-o", "pipefail", "-c", 'cliphist decode "$1" | wl-copy --type "$2"', "copy", entry.id, entry.mime]);
+        copier.exec(["sh", "-c", `
+            decoded=$(mktemp -- "\${XDG_RUNTIME_DIR:?}/cliphist-decode.XXXXXXXXXX") || exit
+            trap 'rm -f -- "$decoded"' EXIT
+            trap 'exit 1' HUP INT TERM
+            cliphist decode "$1" > "$decoded" && [ -s "$decoded" ] || exit 1
+            { rm -f -- "$decoded" && exec wl-copy --type "$2"; } < "$decoded"
+        `, "copy", entry.id, entry.mime]);
     }
 
     function remove(entry): void {

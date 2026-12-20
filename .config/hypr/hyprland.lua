@@ -137,8 +137,21 @@ hl.bind("SUPER + T", hl.dsp.exec_cmd("kitty"))
 hl.bind("SUPER + space", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 hl.bind("SUPER + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
 hl.bind("SUPER + N", hl.dsp.exec_cmd("qs ipc call messages toggle"))
-hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
-hl.bind("SUPER + Print", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
+
+local function screenshot(region_command, consumer_command)
+  return hl.dsp.exec_cmd(([[
+    geometry=$(%s) && [ -n "$geometry" ] || exit 1
+    capture=$(mktemp -- "${XDG_RUNTIME_DIR:?}/hypr-screenshot.XXXXXXXXXX") || exit
+    trap 'rm -f -- "$capture"' EXIT
+    trap 'exit 1' HUP INT TERM
+    grim -g "$geometry" - > "$capture" && [ -s "$capture" ] || exit 1
+    # Unlink the capture before starting a potentially long-running editor.
+    { rm -f -- "$capture" && exec %s; } < "$capture"
+  ]]):format(region_command, consumer_command))
+end
+
+hl.bind("Print", screenshot("slurp", "swappy -f -"))
+hl.bind("SUPER + Print", screenshot("slurp -d", "wl-copy --type image/png"))
 
 -- Windows and session
 hl.bind("SUPER + Q", hl.dsp.window.close())
