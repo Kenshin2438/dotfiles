@@ -8,6 +8,8 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // Matugen expands ~ in output_path, but not $XDG_STATE_HOME.
+    readonly property string generatedDir: `${Quickshell.env("HOME")}/.local/state/quickshell/user/generated`
     property var palette: ({})
 
     // Material 3 roles from Matugen, with a complete dark fallback (seed #6750a4).
@@ -93,7 +95,7 @@ Singleton {
     }
 
     FileView {
-        path: `${Quickshell.env("XDG_STATE_HOME")}/quickshell/user/generated/colors.json`
+        path: `${root.generatedDir}/colors.json`
         watchChanges: true
         onLoaded: root.palette = JSON.parse(text())
         onFileChanged: reload()

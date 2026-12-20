@@ -5,6 +5,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.shared
 
 Scope {
     id: root
@@ -39,7 +40,7 @@ Scope {
 
     FileView {
         id: wallpaperFile
-        path: `${Quickshell.env("XDG_STATE_HOME")}/quickshell/user/generated/wallpaper.txt`
+        path: `${Appearance.generatedDir}/wallpaper.txt`
         watchChanges: true
         onFileChanged: reload()
     }

@@ -1,5 +1,4 @@
 [config]
-reload_apps = true
 
 [templates.wallpaper]
 input_path = './templates/wallpaper.txt'
