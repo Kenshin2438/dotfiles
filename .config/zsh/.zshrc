@@ -45,19 +45,20 @@ fi
 # toggle_proxy --set 127.0.0.1:7890
 # toggle_proxy --unset
 toggle_proxy() {
-  case "$1" in
-    --set)
-      export HTTP_PROXY="http://$2"
-      export HTTPS_PROXY="http://$2"
-      export ALL_PROXY="http://$2"
-      export NO_PROXY="localhost,127.0.0.1,localaddress,.localdomain.com,::1,10.*.*.*"
-      ;;
-    --unset)
-      unset HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY
-      ;;
-    *)
-      echo "usage: toggle_proxy --set <host:port> | --unset" >&2
-      return 1
-      ;;
-  esac
+    if [[ $# == 1 && $1 == --unset ]]; then
+        unset HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY http_proxy https_proxy all_proxy no_proxy
+        return
+    fi
+
+    local endpoint_pattern='^([[:alnum:]_.-]+|\[[[:xdigit:]:.]+\]):[0-9]{1,5}$'
+    if [[ $# != 2 || $1 != --set || ! $2 =~ $endpoint_pattern || ${2##*:} != <1-65535> ]]; then
+        echo "usage: toggle_proxy --set <host:port> | --unset" >&2
+        return 1
+    fi
+
+    local proxy="http://$2"
+    export HTTP_PROXY="$proxy" HTTPS_PROXY="$proxy" ALL_PROXY="$proxy"
+    export http_proxy="$proxy" https_proxy="$proxy" all_proxy="$proxy"
+    export NO_PROXY="localhost,127.0.0.1,localaddress,.localdomain.com,::1,10.0.0.0/8"
+    export no_proxy="$NO_PROXY"
 }
