@@ -1,14 +1,9 @@
 mixed-port: 7890
-ipv6: true
 allow-lan: false
-mode: rule
-log-level: info
 unified-delay: true
 tcp-concurrent: true
-find-process-mode: strict
 
 profile:
-  store-selected: true
   store-fake-ip: true
 
 external-controller: 127.0.0.1:9090
@@ -22,7 +17,6 @@ geox-url:
   geosite: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat"
   mmdb: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country-lite.mmdb"
 geo-auto-update: true
-geo-update-interval: 24
 
 proxy-providers:
   PROVIDER:
@@ -33,8 +27,6 @@ proxy-providers:
     health-check:
       enable: true
       url: "https://www.gstatic.com/generate_204"
-      interval: 300
-      lazy: true
       expected-status: 204
 
 dns:
@@ -43,7 +35,6 @@ dns:
   ipv6: true
   listen: 127.0.0.1:1053
   enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
     - dns.msftncsi.com
     - www.msftncsi.com
@@ -69,8 +60,6 @@ dns:
 tun:
   enable: true
   stack: mixed
-  auto-route: true
-  auto-detect-interface: true
   dns-hijack:
     - any:53
     - tcp://any:53
@@ -78,8 +67,6 @@ tun:
 
 sniffer:
   enable: true
-  force-dns-mapping: true
-  parse-pure-ip: true
   override-destination: false
   sniff:
     HTTP:
