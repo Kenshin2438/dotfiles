@@ -19,11 +19,13 @@ Singleton {
     property var previousCpuCoreStats: ({})
 
     function parseCpuStats(line) {
-        const stats = line.trim().split(/\s+/).slice(1, 8).map(Number);
-        return ({
-                total: stats.reduce((sum, value) => sum + value, 0),
-                idle: stats[3] + stats[4]
-            });
+        // Guest times are already included in user and nice.
+        const stats = line.trim().split(/\s+/).slice(1, 9).map(Number);
+        const [, , , idle, iowait] = stats;
+        return {
+            total: stats.reduce((sum, value) => sum + value, 0),
+            idle: idle + iowait
+        };
     }
 
     function calculateCpuUsage(current, previous) {
@@ -31,7 +33,10 @@ Singleton {
             return 0;
         const totalDiff = current.total - previous.total;
         const idleDiff = current.idle - previous.idle;
-        return totalDiff > 0 ? 1 - idleDiff / totalDiff : 0;
+        // Linux can report a decreasing iowait counter.
+        if (totalDiff <= 0 || idleDiff < 0 || idleDiff > totalDiff)
+            return 0;
+        return 1 - idleDiff / totalDiff;
     }
 
     Timer {

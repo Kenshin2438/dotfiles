@@ -30,8 +30,6 @@ Variants {
         anchors.left: true
         anchors.right: true
         implicitHeight: Appearance.barHeight
-        exclusiveZone: Appearance.barHeight
-        exclusionMode: ExclusionMode.Ignore
         color: Appearance.colSurface
         WlrLayershell.namespace: "quickshell:bar"
 
