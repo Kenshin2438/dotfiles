@@ -1,8 +1,7 @@
-# Cross-platform dotfiles bootstrap (macOS / Arch Linux / WSL / Windows).
+# Cross-platform dotfiles bootstrap (macOS / Arch Linux / Windows).
 #
 #   just macos          link configs on macOS
 #   just archlinux      link configs on Arch Linux (full desktop)
-#   just wsl            link configs on WSL (CLI tools only)
 #   just windows        link configs on Windows
 
 dotfiles := justfile_directory()
@@ -15,7 +14,7 @@ default:
 
 # Link configs on macOS
 [macos]
-macos: \
+macos: check-zsh-plugins \
   (link dotfiles/".zshenv"                        home/".zshenv") \
   (link dotfiles/".config/nushell"                config/"nushell") \
   (link dotfiles/".config/nvim"                   config/"nvim") \
@@ -23,11 +22,11 @@ macos: \
   (link dotfiles/".config/kitty"                  config/"kitty") \
   (link dotfiles/".config/VSCodium"               home/"Library/Application Support/VSCodium") \
   (link dotfiles/".config/zsh"                    config/"zsh") \
-  (link dotfiles/".config/starship.toml"          config/"starship.toml") \
+  (link dotfiles/".config/starship.toml"          config/"starship.toml")
 
 # Link configs on Arch Linux (full desktop, incl. the Hyprland stack)
 [linux]
-archlinux: \
+archlinux: check-zsh-plugins \
   (link dotfiles/".zshenv"                        home/".zshenv") \
   (link dotfiles/"wallpapers"                     home/"wallpapers") \
   (link dotfiles/".agents"                        home/".agents") \
@@ -48,10 +47,8 @@ archlinux: \
   (link dotfiles/".config/spotify-launcher.conf"  config/"spotify-launcher.conf") \
   (link dotfiles/".config/starship.toml"          config/"starship.toml") \
   (link dotfiles/".config/xdg-terminals.list"     config/"xdg-terminals.list")
-
-# Link configs on WSL (CLI tools only)
-[linux]
-wsl:
+  @test -r .config/spicetify/Themes/catppuccin/user.css || \
+    echo 'warning missing Spicetify theme; run git submodule update --init --recursive' >&2
 
 # Link configs on Windows
 [windows]
@@ -64,7 +61,14 @@ windows: \
   (link dotfiles/".config/nushell"                env("APPDATA")/"nushell") \
   (link dotfiles/".config/VSCodium"               env("APPDATA")/"VSCodium") \
   (link dotfiles/".config/spicetify"              env("APPDATA")/"spicetify") \
-  (link dotfiles/".config/powershell/Microsoft.PowerShell_profile.ps1" home/"Documents/PowerShell/Microsoft.PowerShell_profile.ps1") \
+  (link dotfiles/".config/powershell/Microsoft.PowerShell_profile.ps1" home/"Documents/PowerShell/Microsoft.PowerShell_profile.ps1")
+
+[private, unix]
+check-zsh-plugins:
+  @for plugin in zsh-autosuggestions zsh-syntax-highlighting; do \
+    test -r ".config/zsh/plugins/$plugin/$plugin.zsh" || \
+      echo "warning missing $plugin; run git submodule update --init --recursive" >&2; \
+  done
 
 # Symlink SRC to DST; if DST exists, warn instead of removing it
 [private, unix]
@@ -73,7 +77,9 @@ link src dst:
   set -euo pipefail
   src="{{src}}"
   dst="{{dst}}"
-  if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
+  if [ ! -e "$src" ]; then
+    echo "warning missing source $src; skipping $dst" >&2
+  elif [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
     echo "ok      $dst"
   elif [ -e "$dst" ] || [ -L "$dst" ]; then
     echo "warning $dst already exists; remove it manually to re-link" >&2
