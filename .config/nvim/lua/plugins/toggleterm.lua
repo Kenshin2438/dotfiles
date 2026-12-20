@@ -1,3 +1,5 @@
+local float_ratio = 0.85
+
 return {
   {
     "akinsho/toggleterm.nvim",
@@ -10,12 +12,13 @@ return {
       shade_terminals = false,
       float_opts = {
         border = "curved",
-        width = math.floor(vim.fn.winwidth(0) * 0.85),
-        height = math.floor(vim.fn.winheight(0) * 0.85),
+        width = function()
+          return math.floor(vim.o.columns * float_ratio)
+        end,
+        height = function()
+          return math.floor(vim.o.lines * float_ratio)
+        end,
       },
-      insert_mappings = true,
-      start_in_insert = true,
-      close_on_exit = true,
     },
   },
 }
