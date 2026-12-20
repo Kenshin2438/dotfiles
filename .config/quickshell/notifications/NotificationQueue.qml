@@ -1,20 +1,18 @@
-pragma Singleton
 pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Services.Notifications
 import qs.shared
 
-Singleton {
-    readonly property var pending: Array.from(Notifications.tracked).reverse()
-    readonly property var popups: {
-        const showing = new Set(lifetimes.instances.filter(item => item.showing).map(item => item.notification));
-        return pending.filter(notification => showing.has(notification));
-    }
+Scope {
+    id: queue
 
-    function dismissAll(): void {
-        for (const notification of pending)
-            notification.dismiss();
+    required property bool popupsEnabled
+    readonly property var visiblePopups: {
+        if (!popupsEnabled) return [];
+        // Variants appends new instances in receipt order.
+        return lifetimes.instances.filter(item => item.eligible)
+            .slice(-3).reverse().map(item => item.notification);
     }
 
     Variants {
@@ -24,6 +22,7 @@ Singleton {
         NotificationLifetime {
             required property Notification modelData
             notification: modelData
+            presented: queue.visiblePopups.includes(modelData)
         }
     }
 }

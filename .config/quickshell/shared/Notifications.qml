@@ -8,7 +8,13 @@ Singleton {
     id: root
 
     readonly property var tracked: server.trackedNotifications.values
+    readonly property var history: Array.from(tracked).reverse().filter(notification => !notification.transient)
     signal openPanelRequested()
+
+    function dismissHistory(): void {
+        for (const notification of history)
+            notification.dismiss();
+    }
 
     function receivedTime(notification: Notification): string {
         return notification ? timesById[notification.id] ?? "" : "";
@@ -39,6 +45,11 @@ Singleton {
         keepOnReload: true
         onNotification: notification => {
             const id = notification.id;
+            if (notification.lastGeneration && notification.transient) {
+                root.setReceivedTime(id, "");
+                notification.expire();
+                return;
+            }
             if (!notification.lastGeneration)
                 root.setReceivedTime(id, Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm"));
             notification.closed.connect(() => root.setReceivedTime(id, ""));

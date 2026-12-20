@@ -6,14 +6,14 @@ import qs.shared.components
 MouseArea {
     id: indicator
 
-    readonly property int unreadCount: Notifications.tracked.length
+    readonly property int historyCount: Notifications.history.length
 
     implicitWidth: indicatorContent.implicitWidth
     implicitHeight: Appearance.barHeight
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     Accessible.role: Accessible.Button
-    Accessible.name: `${unreadCount} unread notifications`
+    Accessible.name: `Notification history (${historyCount})`
     Accessible.onPressAction: Notifications.openPanelRequested()
     onClicked: Notifications.openPanelRequested()
 
@@ -23,15 +23,15 @@ MouseArea {
         spacing: Appearance.spaceSmall
 
         StyledText {
-            text: indicator.unreadCount ? "notifications_active" : "notifications"
+            text: indicator.historyCount ? "notifications_active" : "notifications"
             font.family: Appearance.iconFont
             font.pixelSize: Appearance.iconMedium
-            color: indicator.containsMouse || indicator.unreadCount
+            color: indicator.containsMouse || indicator.historyCount
                 ? Appearance.colPrimary : Appearance.colOnSurfaceVariant
         }
         StyledText {
-            visible: indicator.unreadCount > 0
-            text: indicator.unreadCount > 99 ? "99+" : indicator.unreadCount
+            visible: indicator.historyCount > 0
+            text: indicator.historyCount > 99 ? "99+" : indicator.historyCount
             font.pixelSize: Appearance.textMedium
             color: Appearance.colPrimary
         }

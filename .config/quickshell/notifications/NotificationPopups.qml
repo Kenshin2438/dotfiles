@@ -34,7 +34,7 @@ PanelWindow {
         spacing: Appearance.spaceLarge
 
         Repeater {
-            model: popups.notifications.slice(0, 3)
+            model: popups.notifications
 
             NotificationCard {
                 required property Notification modelData

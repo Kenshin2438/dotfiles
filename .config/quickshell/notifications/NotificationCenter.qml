@@ -10,11 +10,17 @@ Scope {
 
     NotificationPanel {
         id: panel
-        notifications: NotificationQueue.pending
-        onClearRequested: NotificationQueue.dismissAll()
+        notifications: Notifications.history
+        onClearRequested: Notifications.dismissHistory()
+    }
+
+    NotificationQueue {
+        id: queue
+        popupsEnabled: !panel.visible && popups.targetScreen !== null
     }
 
     NotificationPopups {
-        notifications: panel.visible ? [] : NotificationQueue.popups
+        id: popups
+        notifications: queue.visiblePopups
     }
 }
