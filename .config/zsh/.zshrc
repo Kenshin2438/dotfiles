@@ -1,5 +1,6 @@
 # ZSH config
 HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+[[ -d ${HISTFILE:h} ]] || mkdir -p "${HISTFILE:h}"
 HISTSIZE=100000
 SAVEHIST=100000
 
@@ -8,10 +9,6 @@ ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 [[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
 zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/.zcompcache"
 autoload -U compinit; compinit -d "$ZSH_CACHE_DIR/zcompdump"
-
-# Plugins (managed as git submodules)
-source "$ZDOTDIR/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
-source "$ZDOTDIR/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # Key bindings
 bindkey -e # emacs key bindings
@@ -29,7 +26,17 @@ bindkey '^[[B' history-beginning-search-forward # down
 bindkey '^[OB' history-beginning-search-forward # down
 
 # starship
-eval "$(starship init zsh)"
+if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+fi
+
+if [[ -r "$ZDOTDIR/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+    source "$ZDOTDIR/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+fi
+# Load highlighting after other widgets, including autosuggestions.
+if [[ -r "$ZDOTDIR/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+    source "$ZDOTDIR/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+fi
 
 # kitty
 [[ "$TERM" == "xterm-kitty" ]] && alias ssh="kitty +kitten ssh"

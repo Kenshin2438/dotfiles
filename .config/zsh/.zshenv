@@ -1,14 +1,16 @@
 export EDITOR=nvim
 
-# spiectify-cli
-export PATH="$HOME/.spicetify:$PATH"
+typeset -U PATH path
+path=(
+    "$HOME/Huawei/command-line-tools/sdk/default/openharmony/toolchains"
+    "$HOME/Huawei/command-line-tools/bin"
+    "$HOME/.kimi-code/bin"
+    "$HOME/.spicetify"
+    "${path[@]}"
+)
 # kimi-code
-export PATH="$HOME/.kimi-code/bin:$PATH"
 export KIMI_DISABLE_TELEMETRY=1
 export KIMI_CODE_AGENT_SWARM_MAX_CONCURRENCY=3
-# huawei-deveco
-export PATH="$HOME/Huawei/command-line-tools/bin:$PATH"
-export PATH="$HOME/Huawei/command-line-tools/sdk/default/openharmony/toolchains:$PATH"
 # SDK for arkts LSP
 export HARMONYOS_SDK_PATH="$HOME/Huawei/command-line-tools/sdk/default/openharmony"
 
