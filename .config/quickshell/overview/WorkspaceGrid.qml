@@ -26,10 +26,16 @@ Rectangle {
     Keys.onPressed: event => {
         if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
             workspaceChosen(firstWorkspace + (event.key === Qt.Key_0 ? workspaceCount - 1 : event.key - Qt.Key_1));
+        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+            if (event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier)) {
+                selection = (selection + workspaceCount - 1) % workspaceCount;
+            } else {
+                selection = (selection + 1) % workspaceCount;
+            }
         } else {
             switch (event.key) {
             case Qt.Key_Left: selection = (selection + workspaceCount - 1) % workspaceCount; break;
-            case Qt.Key_Right: case Qt.Key_Tab: selection = (selection + 1) % workspaceCount; break;
+            case Qt.Key_Right: selection = (selection + 1) % workspaceCount; break;
             case Qt.Key_Up: selection = (selection + workspaceCount - grid.columns) % workspaceCount; break;
             case Qt.Key_Down: selection = (selection + grid.columns) % workspaceCount; break;
             case Qt.Key_Return: case Qt.Key_Enter: workspaceChosen(firstWorkspace + selection); break;
