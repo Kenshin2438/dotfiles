@@ -18,7 +18,6 @@ cd dotfiles
 just            # list available recipes
 just macos      # macOS
 just archlinux  # Arch Linux (full desktop, incl. the Hyprland stack)
-just wsl        # WSL (CLI tools only)
 just windows    # Windows (pwsh; symlinks need admin rights or Developer Mode)
 ```
 
