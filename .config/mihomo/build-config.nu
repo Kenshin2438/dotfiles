@@ -50,17 +50,26 @@ def read-provider-url []: nothing -> string {
 
 def tun-settings []: nothing -> string {
   let platform = $nu.os-info.name
-  match $platform {
-    linux => ([
+  let settings = match $platform {
+    linux => [
+      '  enable: true'
       '  auto-redirect: true'
       '  strict-route: false'
       '  include-interface:'
       '    - virbr0'
-    ] | str join "\n")
-    macos => '  dns-mode: native'
-    windows => "  strict-route: true\n  dns-mode: hijack"
+    ]
+    macos => [
+      '  enable: false'
+      '  dns-mode: native'
+    ]
+    windows => [
+      '  enable: false'
+      '  strict-route: true'
+      '  dns-mode: hijack'
+    ]
     _ => { error make --unspanned $"Unsupported platform: ($platform)" }
   }
+  $settings | str join "\n"
 }
 
 def save-config [output_path: string, config: string] {

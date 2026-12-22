@@ -58,12 +58,11 @@ dns:
     "dns.msftncsi.com,www.msftncsi.com,www.msftconnecttest.com": *cn_dns
 
 tun:
-  enable: true
+  # __PLATFORM_TUN__
   stack: mixed
   dns-hijack:
     - any:53
     - tcp://any:53
-  # __PLATFORM_TUN__
 
 sniffer:
   enable: true
