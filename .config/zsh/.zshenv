@@ -5,6 +5,7 @@ path=(
     "$HOME/Huawei/command-line-tools/sdk/default/openharmony/toolchains"
     "$HOME/Huawei/command-line-tools/bin"
     "$HOME/.kimi-code/bin"
+    "$HOME/.kimi-webbridge/bin"
     "$HOME/.spicetify"
     "${path[@]}"
 )

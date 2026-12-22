@@ -12,8 +12,18 @@ def controller-secret [output_path: string]: nothing -> string {
   }
 
   # YAML diagnostics can include credentials from the existing config.
+  let previous_config = (try {
+    open --raw $output_path | from yaml --multiple single
+  })
+  if not ($previous_config | describe | str starts-with 'record') {
+    error make --unspanned 'Cannot reuse the controller secret in config.yaml; expected a Base64-encoded 32-byte string in valid YAML.'
+  }
+  if 'secret' not-in ($previous_config | columns) {
+    return (random binary 32 | encode base64)
+  }
+
   let previous_secret = (try {
-    let secret = (open --raw $output_path | from yaml --multiple single | get secret)
+    let secret = ($previous_config | get secret)
     if ($secret | describe) == 'string' and ($secret | decode base64 | bytes length) == 32 {
       $secret
     }
