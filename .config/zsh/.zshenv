@@ -6,6 +6,8 @@ path=(
     "$HOME/Huawei/command-line-tools/bin"
     "$HOME/.kimi-code/bin"
     "$HOME/.kimi-webbridge/bin"
+    "$HOME/.opencode/bin"
+    "$HOME/.local/bin"
     "$HOME/.spicetify"
     "${path[@]}"
 )

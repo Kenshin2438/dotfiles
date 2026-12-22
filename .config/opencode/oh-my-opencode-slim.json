@@ -12,7 +12,7 @@
       "oracle": {
         "model": "hust/gpt-6.3-astra",
         "variant": "max",
-        "skills": ["simplify", "requesting-code-review"]
+        "skills": ["simplify"]
       },
       "explorer": {
         "model": "hust/gpt-6.2-sol",
