@@ -24,6 +24,10 @@
 .config/hypr/monitors.conf
 .config/hypr/monitors.lua
 
+## Looking Glass
+.config/looking-glass/**
+!.config/looking-glass/client.ini
+
 ## Matugen
 .config/hypr/matugen.lua
 .config/kitty/matugen.conf

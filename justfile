@@ -33,6 +33,7 @@ archlinux: check-zsh-plugins \
   (link dotfiles/".config/fontconfig"             config/"fontconfig") \
   (link dotfiles/".config/hypr"                   config/"hypr") \
   (link dotfiles/".config/kitty"                  config/"kitty") \
+  (link dotfiles/".config/looking-glass"          config/"looking-glass") \
   (link dotfiles/".config/matugen"                config/"matugen") \
   (link dotfiles/".config/nushell"                config/"nushell") \
   (link dotfiles/".config/nvim"                   config/"nvim") \
