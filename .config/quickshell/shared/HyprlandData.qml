@@ -18,12 +18,12 @@ Singleton {
         const groups = {};
         for (const toplevel of Hyprland.toplevels.values) {
             const client = toplevel.lastIpcObject;
-            const workspaceId = client.workspace?.id;
-            if (!workspaceId || !client.mapped || client.hidden)
+            const workspaceName = client.workspace?.name;
+            if (!workspaceName || !client.mapped || client.hidden)
                 continue;
-            if (!groups[workspaceId])
-                groups[workspaceId] = [];
-            groups[workspaceId].push(toplevel);
+            if (!groups[workspaceName])
+                groups[workspaceName] = [];
+            groups[workspaceName].push(toplevel);
         }
         return groups;
     }

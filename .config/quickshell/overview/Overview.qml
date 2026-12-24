@@ -20,9 +20,10 @@ OverlayPanel {
         // Moving or resizing a window does not always produce an IPC event.
         Component.onCompleted: HyprlandData.refresh()
         activeWorkspace: monitor?.activeWorkspace?.id ?? 1
+        activeSpecialWorkspace: monitor?.lastIpcObject.specialWorkspace?.name ?? ""
         onDismissed: panel.close()
         onWorkspaceChosen: workspace => {
-            Hyprland.dispatch(`hl.dsp.focus({ workspace = ${workspace} })`);
+            Hyprland.dispatch(`hl.dsp.focus({ workspace = "${workspace}" })`);
             panel.close();
         }
         onWindowChosen: address => {
@@ -30,7 +31,7 @@ OverlayPanel {
             panel.close();
         }
         onWindowMoved: (address, workspace) => {
-            Hyprland.dispatch(`hl.dsp.window.move({ window = "address:${address}", workspace = ${workspace}, follow = false })`);
+            Hyprland.dispatch(`hl.dsp.window.move({ window = "address:${address}", workspace = "${workspace}", follow = false })`);
         }
     }
 }

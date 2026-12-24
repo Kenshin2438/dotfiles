@@ -14,7 +14,7 @@ Item {
     required property HyprlandToplevel toplevel
     readonly property var client: toplevel?.lastIpcObject
     readonly property var monitor: Hyprland.monitors.values.find(output => output.id === client?.monitor)?.lastIpcObject
-    readonly property int workspaceId: client?.workspace?.id ?? -1
+    readonly property string workspaceName: client?.workspace?.name ?? ""
     readonly property bool dragging: pointer.drag.active
     readonly property bool hovered: pointer.containsMouse
     signal activated()
@@ -34,10 +34,10 @@ Item {
             Math.max(0, Math.min(height, y + client.size[1]) - Math.max(0, y)) / height);
     }
 
-    x: geometry.x * parent.width
-    y: geometry.y * parent.height
-    width: geometry.width * parent.width
-    height: geometry.height * parent.height
+    x: geometry.x * (parent?.width ?? 0)
+    y: geometry.y * (parent?.height ?? 0)
+    width: geometry.width * (parent?.width ?? 0)
+    height: geometry.height * (parent?.height ?? 0)
     visible: width > 0 && height > 0
     z: dragging ? 10 : client?.fullscreen ? 3 : client?.floating ? 2 : 1
 
