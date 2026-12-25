@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.bar.activeWindow
 import qs.bar.audioIndicator
@@ -17,82 +18,94 @@ import qs.bar.workspaces
 import qs.shared
 import qs.shared.components
 
-Variants {
-    model: Quickshell.screens
+Scope {
+    id: root
 
-    PanelWindow {
-        id: panel
+    property bool shown: true
 
-        required property ShellScreen modelData
+    IpcHandler {
+        target: "bar"
+        function toggle(): void { root.shown = !root.shown; }
+    }
 
-        screen: modelData
-        anchors.top: true
-        anchors.left: true
-        anchors.right: true
-        implicitHeight: Appearance.barHeight
-        color: Appearance.colSurface
-        WlrLayershell.namespace: "quickshell:bar"
+    Variants {
+        model: Quickshell.screens
 
-        RowLayout {
-            anchors.left: parent.left
-            anchors.right: center.left
-            anchors.margins: Appearance.barSpacing
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Appearance.barSpacing
+        PanelWindow {
+            id: panel
 
-            ActiveWindow {
-                screen: panel.screen
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
+            required property ShellScreen modelData
+
+            screen: modelData
+            visible: root.shown
+            anchors.top: true
+            anchors.left: true
+            anchors.right: true
+            implicitHeight: Appearance.barHeight
+            color: Appearance.colSurface
+            WlrLayershell.namespace: "quickshell:bar"
+
+            RowLayout {
+                anchors.left: parent.left
+                anchors.right: center.left
+                anchors.margins: Appearance.barSpacing
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Appearance.barSpacing
+
+                ActiveWindow {
+                    screen: panel.screen
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
+                }
+
+                MediaWidget {}
             }
-
-            MediaWidget {}
-        }
-
-        BarGroup {
-            id: center
-            anchors.centerIn: parent
-            horizontalPadding: Appearance.spaceMedium
-
-            Workspaces {
-                screen: panel.screen
-                workspaceButtonWidth: 26
-            }
-        }
-
-        RowLayout {
-            anchors.left: center.right
-            anchors.right: parent.right
-            anchors.margins: Appearance.barSpacing
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Appearance.barSpacing
 
             BarGroup {
-                ClockWidget {}
-                BatteryIndicator {}
-                NotificationIndicator {}
-            }
+                id: center
+                anchors.centerIn: parent
+                horizontalPadding: Appearance.spaceMedium
 
-            Item { Layout.fillWidth: true }
-
-            BarGroup {
-                visible: tray.hasItems
-
-                SysTray {
-                    id: tray
-                    spacing: Appearance.spaceMedium + Appearance.spaceSmall
+                Workspaces {
+                    screen: panel.screen
+                    workspaceButtonWidth: 26
                 }
             }
 
-            BarGroup {
-                NetworkIndicator {}
-                AudioIndicator {
-                    available: Volume.available
-                    muted: Volume.muted
-                    percentage: Volume.percentage
+            RowLayout {
+                anchors.left: center.right
+                anchors.right: parent.right
+                anchors.margins: Appearance.barSpacing
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Appearance.barSpacing
+
+                BarGroup {
+                    ClockWidget {}
+                    BatteryIndicator {}
+                    NotificationIndicator {}
                 }
+
+                Item { Layout.fillWidth: true }
+
+                BarGroup {
+                    visible: tray.hasItems
+
+                    SysTray {
+                        id: tray
+                        spacing: Appearance.spaceMedium + Appearance.spaceSmall
+                    }
+                }
+
+                BarGroup {
+                    NetworkIndicator {}
+                    AudioIndicator {
+                        available: Volume.available
+                        muted: Volume.muted
+                        percentage: Volume.percentage
+                    }
+                }
+                Resources {}
             }
-            Resources {}
         }
     }
 }

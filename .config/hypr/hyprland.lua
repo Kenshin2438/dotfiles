@@ -29,6 +29,10 @@ hl.config({
   decoration = {
     rounding = 5,
     shadow = { color = palette.shadow },
+    blur = {
+      passes = 2,
+      special = true,
+    },
   },
   dwindle = { preserve_split = true },
   misc = {
@@ -155,7 +159,7 @@ hl.bind("SUPER + Print", screenshot("slurp -d", "wl-copy --type image/png"))
 
 -- Windows and session
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + F", hl.dsp.window.fullscreen())
+hl.bind("SUPER + F", hl.dsp.exec_cmd("qs ipc call bar toggle"))
 hl.bind("SUPER + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle"))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("qs ipc call lock activate"), { dont_inhibit = true })
 hl.bind("SUPER + delete", hl.dsp.exec_cmd("qs ipc call session toggle"))
