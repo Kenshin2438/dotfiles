@@ -4,10 +4,12 @@ typeset -U PATH path
 path=(
     "$HOME/Huawei/command-line-tools/sdk/default/openharmony/toolchains"
     "$HOME/Huawei/command-line-tools/bin"
+    "$HOME/.local/bin"
+    "$HOME/.cargo/bin"
+    "$HOME/go/bin"
     "$HOME/.kimi-code/bin"
     "$HOME/.kimi-webbridge/bin"
     "$HOME/.opencode/bin"
-    "$HOME/.local/bin"
     "$HOME/.spicetify"
     "${path[@]}"
 )
